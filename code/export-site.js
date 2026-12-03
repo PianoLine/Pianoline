@@ -37,7 +37,7 @@
   window.exportPortfolioWebsite = async function (draft) {
     draft = JSON.parse(JSON.stringify(draft));
     if (location.protocol === "file:") throw new Error("请使用在线编辑页下载完整网站，本地文件无法读取其他文件");
-    const paths = new Set(["index.html", "editor.html", "posts.html", "code/styles.css", "code/titles.css", "assets/media/ghost-mark.png", "assets/fonts/fusion-pixel-12-zh-hans.woff2", "assets/fonts/LICENSE.txt", "code/main.js", "code/schema.js", "code/site.js", "code/editor.js", "code/export-site.js", "code/scene.html", "code/scene/prototype.css", "code/scene/prototype.js", "code/scene/table-audio.js", "code/scene/cabin-mesh.js", "code/scene/cabin-view.js", "code/scene/portrait-light.js", "assets/media/scene/celadon-ghost.png", "assets/media/scene/celadon-ghost-expression.png", "assets/media/scene/project-stamps.png"]);
+    const paths = new Set(["index.html", "editor.html", "posts.html", "code/styles.css", "code/titles.css", "assets/fonts/fusion-pixel-12-zh-hans.woff2", "assets/fonts/LICENSE.txt", "code/main.js", "code/schema.js", "code/site.js", "code/editor.js", "code/export-site.js", "code/scene.html", "code/scene/prototype.css", "code/scene/prototype.js", "code/scene/table-audio.js", "code/scene/cabin-mesh.js", "code/scene/cabin-view.js", "code/scene/portrait-light.js", "assets/media/scene/celadon-ghost.png", "assets/media/scene/celadon-ghost-expression.png", "assets/media/scene/project-stamps.png"]);
     paths.add("projects/detail.html");
     paths.add("code/playlist-files.js");
     paths.add("code/site-music.js");

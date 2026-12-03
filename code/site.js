@@ -87,7 +87,7 @@
   let pageUrl = new URL(location.href);
   function renderHeader() {
     const prefix = escapeHtml(siteRoot.href);
-    return `<header class="topbar"><div class="container topbar-inner"><a class="brand" href="${prefix}index.html${previewQuery}#top" aria-label="回到首页"><span class="brand-mark" aria-hidden="true"></span><span>PIANOLILNE</span></a><div class="site-music"></div><nav class="nav" aria-label="页面导航"><a href="${prefix}index.html${previewQuery}#about">简介</a><a href="${prefix}index.html${previewQuery}#projects">项目</a><a href="${prefix}index.html${previewQuery}#updates">动态</a><a href="${prefix}index.html${previewQuery}#contact">联系</a></nav></div></header>`;
+    return `<header class="topbar"><div class="container topbar-inner"><a class="brand" href="${prefix}index.html${previewQuery}#top" aria-label="回到首页"><span>PIANOLILNE</span></a><div class="site-music"></div><nav class="nav" aria-label="页面导航"><a href="${prefix}index.html${previewQuery}#about">简介</a><a href="${prefix}index.html${previewQuery}#projects">项目</a><a href="${prefix}index.html${previewQuery}#updates">动态</a><a href="${prefix}index.html${previewQuery}#contact">联系</a></nav></div></header>`;
   }
 
   function renderFooter(prefix = "") {
@@ -127,7 +127,7 @@
     const workingScene = local && pageUrl.searchParams.get("scene") === "prototype";
     const scenePath = workingScene ? "prototype/index.html" : "code/scene.html";
     // Reload the local work-in-progress entry on each visit so it supplies current asset versions.
-    const sceneVersion = workingScene ? Date.now().toString(36) : "larger-deck-red-wood";
+    const sceneVersion = workingScene ? Date.now().toString(36) : "text-brand";
     const navigationType = performance.getEntriesByType("navigation")[0]?.type;
     // Portfolio links back to the home page target one of its sections.
     const resumeTable = returning || navigationType === "back_forward" ||
