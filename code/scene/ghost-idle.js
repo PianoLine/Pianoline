@@ -124,7 +124,7 @@
     sheet.fetchPriority = "low";
     const isGlow = layer.classList.contains("portrait-embers");
     sheet.src = isGlow
-      ? "art/celadon-idle-expression.png?v=eyelids" : "art/celadon-idle.png?v=anchored-arms";
+      ? "../assets/media/scene/celadon-idle-expression.png?v=eyelids" : "../assets/media/scene/celadon-idle.png?v=anchored-arms";
     await sheet.decode();
     if (sheet.naturalWidth !== 640 || sheet.naturalHeight !== (isGlow ? 1152 : 2688)) throw new Error("Unexpected portrait sheet size");
     layer.append(sheet);

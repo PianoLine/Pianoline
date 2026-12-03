@@ -2,7 +2,7 @@
 // so both renderers can light and occlude the ink with the rest of the book.
 async function loadBookPrint(name, leather) {
   const image = new Image();
-  image.src = new URL("art/" + name + ".png", document.baseURI).href;
+  image.src = new URL("../assets/media/scene/" + name + ".png", document.baseURI).href;
   await image.decode();
   const canvas = document.createElement("canvas");
   const w = canvas.width = image.naturalWidth, h = canvas.height = image.naturalHeight;

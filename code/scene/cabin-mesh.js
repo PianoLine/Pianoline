@@ -2,9 +2,11 @@
 window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, bookPrints=[]) {
   const castle=room==="castle";
   const vertices = [];
+  const rearSetback = 1.65;
   const palette = new Map();
   const wicks = [];
   const clusterOrigin={x:-2.48,z:-.55}, singleCandle={x:2.15,z:.68};
+  let shadeInterior = false, wallSurface = false;
   let seed = 31277;
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -16,20 +18,28 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
       palette.set(paint, [rgb >> 16, (rgb >> 8) & 255, rgb & 255]);
     }
     const [r,g,b] = palette.get(paint);
+    const warmWood = !castle && shadeInterior && grain>=1 && grain<=3;
     const [a,c,d] = points;
     const u = c.map((v,i) => v-a[i]), v = d.map((n,i) => n-a[i]);
     const nx = u[1]*v[2]-u[2]*v[1], ny = u[2]*v[0]-u[0]*v[2], nz = u[0]*v[1]-u[1]*v[0];
     const length = Math.hypot(nx,ny,nz) || 1;
     const diffuse = .56 + .31*Math.abs(ny/length) + .19*nx/length + .14*nz/length;
-    const shade = diffuse * (1-emission) * (grain === 4 ? 1 : .51) + emission;
+    // Keep the lit tops and emissive surfaces. Reduce the baked fill on faces
+    // turned away from the room light, especially the underside of edges.
+    const facing = diffuse + .31*Math.min(0,ny/length);
+    const exposure = Math.max(0,Math.min(1,(facing-.32)/.55));
+    const indirect = shadeInterior && grain>=0 && grain<4 ? .34+.66*exposure*exposure*(3-2*exposure) : 1;
+    const shade = diffuse * indirect * (1-emission) * (grain === 4 ? 1 : .51) + emission;
+    // Wall faces carry their original grain in a separate material range.
+    const material = wallSurface ? grain+8 : grain;
     const lit = points.map(([x,y,z]) => {
       // Silver uses this space for its facet normal until the renderer computes its reflections.
       if(grain===-5) return [x,y,z,nx/length,ny/length,nz/length,grain];
       const distance = Math.min((x-clusterOrigin.x)**2+(y-2.7)**2+(z-clusterOrigin.z)**2,
         (x-singleCandle.x)**2+(y-2.41)**2+(z-singleCandle.z)**2);
-      const amber = (1-emission) * .67 / (1+distance*.19);
-      return [x,y,z, Math.min(1,r/255*(shade+amber*(castle ? .38 : 1))), Math.min(1,g/255*(shade+amber*(castle ? 1 : .70))),
-        Math.min(1,b/255*(shade+amber*(castle ? .88 : .30))),grain];
+      const amber = (1-emission) * indirect * .67 / (1+distance*.19);
+      return [x,y,z, Math.min(1,r/255*(warmWood ? 1.08 : 1)*(shade+amber*(castle ? .38 : 1))), Math.min(1,g/255*(warmWood ? .977 : 1)*(shade+amber*(castle ? 1 : .70))),
+        Math.min(1,b/255*(shade+amber*(castle ? .88 : .30))),material];
     });
     for (let i=1; i<lit.length-1; i++) vertices.push(...lit[0],...lit[i],...lit[i+1]);
   }
@@ -64,7 +74,7 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
   // The rear wall has an actual opening. Trees, moon and hills are beyond it.
   face([[-60,-20,-32],[60,-20,-32],[60,30,-32],[-60,30,-32]],castle ? "304e50" : "233b3c",0,1);
   const moon = Array.from({length:14},(_,i)=>{
-    const a=i*2*Math.PI/14; return [15.9+1.02*Math.cos(a),7.78+1.02*Math.sin(a),-26];
+    const a=i*2*Math.PI/14; return [14.45+1.02*Math.cos(a),7.43+1.02*Math.sin(a),-26];
   });
   const moonDisc=part(()=>face(moon,castle ? "b2b9a1" : "a6ad94",0,1));
   const clouds=[];
@@ -73,7 +83,7 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
   function visibleThroughWindow(x,z,radius,bottom,top){
     let left=Infinity,right=-Infinity,low=Infinity,high=-Infinity;
     for(const eyeZ of [7.31,7.47]) for(const depth of [z-radius,z+radius]){
-      const t=(eyeZ+5.78)/(eyeZ-depth);
+      const t=(eyeZ+5.78+rearSetback)/(eyeZ-depth);
       left=Math.min(left,-.91*(1-t)+(x-radius)*t);
       right=Math.max(right,.91*(1-t)+(x+radius)*t);
       low=Math.min(low,3.20*(1-t)+bottom*t);
@@ -118,6 +128,8 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
   }
   // Negative material tags identify scenery and features with their own night light.
   for (let i=6;i<vertices.length;i+=7) vertices[i]=-1;
+  shadeInterior = wallSurface = true;
+  const roomStart=vertices.length;
   const wood=["523321","483022","533726","493123","583d2a","4d3425"];
   if(!castle){
   box(-5,3.6,-5.78,14,8.5,.14,"221d17");
@@ -134,9 +146,11 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
     for(let row=0;row<13;row++) box(x,row*.59-.17,.1,.3,.578,11.5,wood[(row+2)%6],3);
     for(const z of [-4.5,-.2,4.1]) box(x*.986,3.2,z,.47,7.5,.53,"593a26",2);
   }
+  wallSurface = false;
   box(0,-.62,0,23,.22,13,"30251e",1);
   box(0,6.94,-.5,22,.22,13,"33251e",3);
-  for(const x of [-8.2,-3.8,1.89,7.9]) box(x,3.05,-5.12,.30,7.5,.36,"684227",2);
+  wallSurface = true;
+  for(const x of [-9.1,-1.72,1.89,7.9]) box(x,3.05,-5.12,.30,7.5,.36,"684227",2);
   box(0,6.42,-4.95,20,.36,.58,"7f5130",1);
   beam(-7.95,4.95,-6.35,6.45,-4.9,.26,.38,"815430");
   beam(7.8,4.86,6.05,6.43,-4.9,.29,.41,"805132");
@@ -167,22 +181,65 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
       box(side*8.8,3.5,0,.45,8.5,13,"32464b");
       for(const z of [-3.3,.4,4]) box(side*8.52,3.4,z,.52,8.2,.65,"505d59");
     }
+    wallSurface = false;
     box(0,-.60,0,23,.22,14,"465556");
     box(0,7.26,0,22,.3,14,"354e55");
-    // Recessed arch with individual wedge stones, a raised keystone and a deep inner reveal.
-    const arch=(a,r,z)=>[4.85+r*Math.cos(a),3.91+r*.88*Math.sin(a),z];
+    wallSurface = true;
+    // The front surround, side returns and sill overlap the wall's masonry.
+    // Shared arc stations keep the sky aperture consistent from front to back.
+    const windowX=4.85, springY=3.91, aperture=2.82, outer=3.28;
+    const revealBack=-6.08, surroundZ=-5.17, wallFace=-5.513, sillY=1.99;
+    const arch=(a,r,z)=>[windowX+r*Math.cos(a),springY+r*.88*Math.sin(a),z];
+    const revealStone="5b6c68", trimStone="657571";
+    const innerBevel=2.96, outerBevel=3.16, mouldingZ=surroundZ+.105;
+    const voussoirs=["64746e","6b7c73","60716c","69776e","62736e"];
+    const ringBand=(a,b,inner,edge,front,back,paint,exposure)=>face([
+      arch(a,inner,front),arch(b,inner,front),arch(b,edge,back),arch(a,edge,back)
+    ],paint,0,exposure);
     for(let i=0;i<15;i++){
-      const a=i*Math.PI/15,b=(i+1)*Math.PI/15,outer=i===7 ? 3.34 : 3.14;
-      const p=arch(a,2.82,-5.62),q=arch(b,2.82,-5.62);
-      face([p,q,[q[0],6.81,-5.62],[p[0],6.81,-5.62]],"384b4e");
-      face([arch(a,2.82,-5.65),arch(b,2.82,-5.65),arch(b,2.82,-5.17),arch(a,2.82,-5.17)],"50605c");
-      face([arch(a+.005,2.82,-5.17),arch(b-.005,2.82,-5.17),arch(b-.005,outer,-5.17),arch(a+.005,outer,-5.17)],i===7?"82907e":stones[(i+2)%6],0,.34);
+      const a=i*Math.PI/15,b=(i+1)*Math.PI/15;
+      for(const z of [revealBack,wallFace]){
+        const p=arch(a,aperture,z),q=arch(b,aperture,z);
+        face([p,q,[q[0],6.88,z],[p[0],6.88,z]],"485954",0,.26);
+      }
+      face([arch(a,aperture,revealBack),arch(b,aperture,revealBack),
+        arch(b,aperture,surroundZ),arch(a,aperture,surroundZ)],revealStone,0,.38);
+      ringBand(a,b,aperture,innerBevel,surroundZ,mouldingZ,"516560",.34);
+      ringBand(a,b,innerBevel,outerBevel,mouldingZ,mouldingZ,voussoirs[i%voussoirs.length],.40);
+      ringBand(a,b,outerBevel,outer,mouldingZ,surroundZ,"829087",.44);
+      face([arch(a,outer,surroundZ),arch(b,outer,surroundZ),
+        arch(b,outer,wallFace),arch(a,outer,wallFace)],trimStone,0,.28);
     }
-    for(const x of [1.87,7.83,-.65,-7.9]){
+    const keyA=Math.PI*.469, keyB=Math.PI*.531, keyZ=mouldingZ+.052;
+    ringBand(keyA,keyB,2.93,3.36,keyZ,keyZ,"8e9381",.49);
+    ringBand(keyA,keyB,2.86,2.93,mouldingZ,keyZ,"69766b",.37);
+    ringBand(keyA,keyB,3.36,3.43,keyZ,surroundZ,"a2a08b",.49);
+    for(const side of [-1,1]){
+      const x=windowX+side*(aperture+outer)*.5;
+      const width=outer-aperture;
+      const jambFront=surroundZ-.018;
+      box(x,(springY+sillY)*.5,(revealBack+jambFront)*.5,width,springY-sillY+.016,jambFront-revealBack,trimStone);
+      // Match the inner face of the arch and cover the full wall return.
+      const inner=windowX+side*(aperture-.003);
+      const returnFace=[[inner,sillY,revealBack],[inner,sillY,surroundZ],[inner,springY,surroundZ],[inner,springY,revealBack]];
+      face(side<0 ? returnFace : returnFace.reverse(),revealStone,0,.38);
+      box(x+side*.20,(springY+sillY)*.5,(wallFace+jambFront)*.5,.46,springY-sillY+.02,jambFront-wallFace,trimStone);
+      const base=(radius,y,z)=>[windowX+side*radius,y,z];
+      const upright=(a,b,front,back,paint,exposure)=>{
+        const points=[base(a,sillY,front),base(b,sillY,back),base(b,springY,back),base(a,springY,front)];
+        face(side<0 ? points.reverse() : points,paint,0,exposure);
+      };
+      upright(aperture,innerBevel,surroundZ+.002,mouldingZ,"516560",.34);
+      upright(innerBevel,outerBevel,mouldingZ,mouldingZ,voussoirs[1],.40);
+      upright(outerBevel,outer,mouldingZ,surroundZ+.002,"829087",.44);
+    }
+    for(const x of [-.65,-9.1]){
       box(x,2.8,-5.37,.48,5.8,.48,"465653");
       for(const [y,w,h] of [[1.0,.59,.15],[3.90,.68,.19],[4.06,.57,.12]]) box(x,y,-5.35,w,h,.60,"707e72");
     }
-    box(4.86,1.86,-5.13,6.38,.26,.85,"66776c");
+    box(4.85,1.85,-5.39,6.64,.28,1.38,"66776c");
+    box(4.85,1.925,-4.71,6.79,.12,.22,"748277");
+    box(4.85,1.825,-4.65,6.51,.09,.20,"586a64");
     // A split-tail woven hanging and moon embroidery, beside the mirror.
     {
       const x=-.02;
@@ -194,35 +251,88 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
       face([stitch(0,5.02),stitch(.105,4.73),stitch(0,4.46),stitch(-.105,4.73)],"365f60",0,.34);
     }
   }
-  // Shelf contents occupy independent depths and cast small contact shadows.
-  const covers=["71423a","65705a","9a7244","425656","84613d","705c4e"];
-  for(const x of [-7.8,-4.2]) box(x,2.82,-3.65,.16,4.95,.82,"715035",2);
-  for(const y of [.54,1.98,3.55,5.15]) box(-6,y,-3.57,3.95,.15,1.08,"8a5e38",1);
-  for(const [y,count] of [[.62,6],[2.06,5],[3.63,8]]) {
-    let x=-7.63;
-    for(let i=0;i<count;i++){
-      const width=.18+random()*.20, h=.65+random()*.59, z=-3.48+random()*.16;
-      const cx=x+width/2, yaw=(random()-.5)*.13;
-      box(cx,y+h/2,z,width,h,.69,covers[(i+count)%covers.length],0,yaw);
-      for(const band of [.14,.81]) box(cx,y+band*h,z+.35,width*.83,.034,.035,"b09460",0,yaw);
-      x+=width+.037;
+  // Keep the side walls continuous as their back ends follow the rear wall.
+  for(let i=roomStart+2;i<vertices.length;i+=7){
+    const rearWeight=Math.min(1,Math.max(0,(-vertices[i]-2.8)/1.95));
+    vertices[i]-=rearSetback*rearWeight;
+  }
+
+  // Shallow-cut motifs use angular strokes, a dark channel and one catching bevel.
+  // The coordinates are part of the room mesh so the inscription follows its perspective.
+  const letters={
+    P:[[[0,0],[0,1],[.42,1],[.55,.86],[.55,.63],[.43,.51],[0,.51]]],
+    I:[[[.14,0],[.14,1]],[[0,0],[.28,0]],[[0,1],[.28,1]]],
+    A:[[[0,0],[.26,1],[.34,1],[.60,0]],[[.11,.34],[.49,.34]]],
+    N:[[[0,0],[0,1],[.57,0],[.57,1]]],
+    O:[[[.12,0],[0,.15],[0,.84],[.13,1],[.46,1],[.60,.86],[.60,.16],[.46,0],[.12,0]]],
+    L:[[[0,1],[0,0],[.51,0]]],
+    E:[[[.53,1],[0,1],[0,0],[.54,0]],[[0,.53],[.43,.53]]]
+  };
+  const incisedZ=(castle ? -5.483 : -5.368)-rearSetback;
+  const bevel=castle ? "8c9482" : "a88458";
+  const cut=castle ? "1e2727" : "251912";
+  const lip=castle ? "43514e" : "58402c";
+  const incline=.10, co=Math.cos(incline), si=Math.sin(incline);
+  const carvePoint=(x,y,z)=>[-6.69+.82*(x*co-y*si),2.01+.88*(x*si+y*co),z];
+  let offset=0;
+  for(const glyph of "PIANOLINE"){
+    const strokes=letters[glyph];
+    for(const points of strokes) for(let i=1;i<points.length;i++){
+      const [ax,ay]=points[i-1], [bx,by]=points[i];
+      const length=Math.hypot(bx-ax,by-ay);
+      const nx=-(by-ay)/length, ny=(bx-ax)/length;
+      const point=(x,y,d,z)=>carvePoint(offset+x+nx*d,y+ny*d,incisedZ+z);
+      const strip=(lo,hi,a,b,tint,glint)=>face([
+        point(ax,ay,lo,a),point(bx,by,lo,a),point(bx,by,hi,b),point(ax,ay,hi,b)
+      ],tint,0,glint);
+      const litEdge=nx*.34+ny*.94>0;
+      strip(-.076,-.036,0,.014,litEdge ? bevel : lip,.50);
+      strip(-.036,.036,.014,.014,cut,.42);
+      strip(.036,.076,.014,0,litEdge ? lip : bevel,.50);
+    }
+    offset+=Math.max(...strokes.flat().map(point=>point[0]))+.16;
+  }
+  wallSurface = false;
+  // A floor-standing bookshelf follows the left wall and opens toward the room.
+  {
+    // Allow clearance from the rear wall and the protruding side-wall posts.
+    const shelfBack=-8.20, shelfFront=-6.67, shelfNear=-2.08, shelfFar=-6.10;
+    const shelfBottom=castle ? -.49 : -.51, shelfTop=5.41;
+    const shelfWidth=shelfFront-shelfBack, shelfLength=shelfNear-shelfFar;
+    const shelfX=(shelfBack+shelfFront)*.5, shelfZ=(shelfNear+shelfFar)*.5;
+    const shelfWood=castle?"4c4f44":"62442d", shelfEdge=castle?"717566":"8d6240";
+    const shelfHeight=shelfTop-shelfBottom, shelfCenterY=(shelfTop+shelfBottom)*.5;
+    box(shelfBack+.06,shelfCenterY,shelfZ,.12,shelfHeight,shelfLength,"392c24",3);
+    for(const z of [shelfNear,shelfFar]) box(shelfX,shelfCenterY,z,shelfWidth,shelfHeight,.17,shelfWood,2);
+    for(const y of [.08,1.38,2.68,3.99,5.33]){
+      box(shelfX,y,shelfZ,shelfWidth,.16,shelfLength,shelfWood,1);
+      box(shelfFront+.016,y,shelfZ,.045,.16,shelfLength+.13,shelfEdge,2);
+    }
+    const shelfCovers=castle?["5b6b62","6e5a52","5c6574","777262","5b5347"]:["775343","656456","8a714a","65535a","51605a"];
+    for(let row=0;row<4;row++){
+      let z=shelfFar+.29;
+      const y=.16+row*1.305;
+      for(let book=0;book<9;book++){
+        const width=.24+.037*((book*3+row)%4), height=.68+.10*((book*2+row)%5);
+        const x=shelfFront-.29-.043*((book+row)%4), centerZ=z+width*.5;
+        box(x,y+height*.5,centerZ,.48,height,width,shelfCovers[(book+row*2)%shelfCovers.length]);
+        for(const band of [.19,.79]){
+          box(x+.244,y+height*band,centerZ,.016,.028,width*.82,castle?"9d9570":"a48757");
+        }
+        z+=width+.065+(book===2 ? .10 : 0);
+      }
     }
   }
-  function bottle(x,y,z,s,paint) {
-    turned(x,z,[[y,.29*s],[y+.15*s,.43*s],[y+.69*s,.40*s],[y+.91*s,.17*s],[y+1.17*s,.16*s]],7,paint);
-    turned(x,z,[[y+1.16*s,.17*s],[y+1.29*s,.18*s]],7,"9b734c");
-  }
-  bottle(-4.69,2.06,-3.36,.83,"44665a");
-  bottle(-4.77,.62,-3.53,.68,"786245");
+
   // Broad irregular boards form the table and its exposed front apron.
   const firstBoardZ=-1.55, boardDepth=.793, boardY=1.39, boardHeight=.28;
   const tableRearEdge=[-1,1].map(x=>[x,boardY+boardHeight/2,firstBoardZ-boardDepth/2]);
+  const boards=castle ? ["537677","597d79","526f70","607b79","557b77"] : ["855a37","93613b","805436","936840","855c3b"];
   for(let i=0;i<10;i++){
     const z=firstBoardZ+i*.80;
-    const boards=castle ? ["446465","496b68","436464","506e69","466864"] : ["855a37","93613b","805436","936840","855c3b"];
     box(0,boardY,z,16.8,boardHeight,castle ? .799 : boardDepth,boards[i%5],castle ? 3.75 : 1);
   }
-  box(0,1.19,-1.98,16.8,.25,.14,"4c3021",1);
+  box(0,1.19,-1.98,16.8,.25,.14,castle ? "425f5b" : "4c3021",1);
   // Faded brass-coloured lines follow the boards, in the same depth pass as the props.
   function tableLine(x1,z1,x2,z2,width=.048) {
     x1*=.83; x2*=.83;
@@ -249,23 +359,6 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
     tableLine(0, dividerZ-.095, side*.12, dividerZ, .031);
     tableLine(side*.12, dividerZ, 0, dividerZ+.095, .031);
   }
-  function book(x,y,z,w,d,h,yaw,color) {
-    box(x,y+.034,z,w,.068,d,color,0,yaw);
-    box(x,y+h/2,z,w*.966,h-.09,d*.945,"c1a479",0,yaw);
-    box(x,y+h-.034,z,w,.068,d,color,0,yaw);
-    const ox=-d*.48*Math.sin(yaw), oz=-d*.48*Math.cos(yaw);
-    box(x+ox,y+h/2,z+oz,w,h,.07,color,0,yaw);
-  }
-  book(-5.46,1.53,.48,1.30,.81,.18,-.15,"784932");
-  book(-5.40,1.71,.48,1.14,.76,.16,.08,"5a6750");
-  // Leave bare tabletop between the books, the ink bottle behind them and the player.
-  const inkX=-5.58, inkZ=-.74;
-  const inkFoot=Array.from({length:8},(_,i)=>{
-    const a=i*Math.PI/4;
-    return [inkX+.025+.19*Math.cos(a),1.533,inkZ+.02+.16*Math.sin(a)];
-  });
-  face(inkFoot,"523a28",1);
-  bottle(inkX,1.534,inkZ,.44,"375e55");
   function silverTray(x,base,z,radius) {
     const floor=base+.040;
     const footprint=Array.from({length:24},(_,i)=>{
@@ -301,8 +394,9 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
   const clusterEnd=vertices.length;
   const tableTray=silverTray(singleCandle.x,1.53,singleCandle.z,.36);
   candle(singleCandle.x,singleCandle.z,.113,.61,tableTray);
-  const windowTray=silverTray(5.54,1.99,-5.09,.32);
-  candle(5.54,-5.09,.120,.66,windowTray);
+  const windowZ=-5.09-rearSetback;
+  const windowTray=silverTray(5.54,1.99,windowZ,.32);
+  candle(5.54,windowZ,.120,.66,windowTray);
   // Put moving geometry together so the room stays in its static vertex buffer.
   const flames = wicks.map((wick, index) => {
     const {x,y,z,r}=wick;
@@ -422,20 +516,28 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
     face([[-.025,.217,.066],[-.021,.217,-.22],[0,.217,-.34],[.021,.217,-.22],[.025,.217,.066]],"3d342b",0,.57);
     turned(0,0,[[.22,.044],[.246,.033]],8,"946430",.6);
   });
-  const gramShadow=contactShadow([[-.55,-.41],[.55,-.41],[.55,.41],[-.55,.41]],-.12,.08);
+  const gramShadow=contactShadow([[-.58,-.45],[.58,-.45],[.58,.45],[-.58,.45]],-.12,.08);
   const gramHit=[];
-  const hornMouth=[.19,1.34,.10];
+  const hornHit=[];
+  const hornPivot=[-.44,.81,-.29];
+  const hornMouth=[.23,1.43,.12];
   const gramBase=part(()=>{
-    slab(1.24,1.01,.02,.11,.09,"4c3327","81593b");
-    slab(1.16,.94,.11,.30,.055,"684534","886344");
-    slab(1.22,.99,.30,.35,.07,"a4814d","534735");
-    // A brass bezel with a recessed, dark bed on the audience-facing panel.
-    box(0,.205,.475,1.01,.186,.016,"8d7145");
-    box(0,.205,.486,.961,.157,.012,"29231c");
-    turned(-.44,-.29,[[.35,.105],[.41,.11],[.45,.073],[.87,.064]],8,"a78149",.31);
+    slab(1.26,1.03,.02,.10,.10,"4c3327","81593b");
+    slab(1.16,.94,.10,.26,.07,"684534","886344");
+    slab(1.17,.95,.23,.25,.07,"9b7647","9b7647");
+    slab(1.23,1.00,.26,.35,.08,"a4814d","534735");
+    turned(-.44,-.29,[[.35,.105],[.41,.11],[.45,.073],[.85,.064]],8,"a78149",.31);
+    turned(.41,-.28,[[.35,.07],[.55,.055]],8,"9e7c4c");
+    box(.35,.545,-.08,.045,.04,.43,"b09461",0,-.28);
+    box(.29,.51,.12,.082,.075,.075,"a98e60");
+    for(const x of [-.63,.63]) for(const z of [-.515,.515]) {
+      gramHit.push([x,.02,z],[x,.35,z]);
+    }
+  });
+  const gramHorn=part(()=>{
     // An open, scalloped horn: its throat and widening inner facets are visible from the table.
-    const rings=[[-.44,.81,-.29,.066],[-.40,.94,-.26,.085],[-.31,1.02,-.20,.12],
-      [-.17,1.10,-.12,.19],[.005,1.22,-.025,.32],[...hornMouth,.47]];
+    const rings=[[...hornPivot,.069],[-.40,.94,-.26,.095],[-.31,1.04,-.20,.15],
+      [-.16,1.14,-.12,.25],[.02,1.29,-.025,.43],[...hornMouth,.65]];
     const sides=castle ? 10 : 12;
     const ring=([x,y,z,r],inner,lip)=>Array.from({length:sides},(_,i)=>{
       const a=i*Math.PI*2/sides, scallop=lip && i%2 ? (castle ? .78 : .94) : 1;
@@ -444,10 +546,7 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
     });
     const outer=rings.map((s,i)=>ring(s,1,i===rings.length-1));
     const inner=rings.map((s,i)=>ring(s,.93,i===rings.length-1));
-    gramHit.push(...outer[0],...outer.at(-1));
-    for(const x of [-.59,.59]) for(const z of [-.47,.47]) {
-      gramHit.push([x,.02,z],[x,.35,z]);
-    }
+    hornHit.push(...outer[0],...outer.at(-1));
     for(let j=1;j<rings.length;j++) for(let i=0;i<sides;i++){
       const k=(i+1)%sides;
       face([outer[j-1][i],outer[j][i],outer[j][k],outer[j-1][k]],castle ? (i%2 ? "73988c":"99b6a1") : i%3===0?"bd9858":"987540",0,.27);
@@ -455,19 +554,7 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
       if(j===rings.length-1) face([outer[j][i],inner[j][i],inner[j][k],outer[j][k]],"d1ae6d",0,.48);
     }
     face(inner[0],"282219");
-    turned(.41,-.28,[[.35,.07],[.55,.055]],8,"9e7c4c");
-    box(.35,.545,-.08,.045,.04,.43,"b09461",0,-.28);
-    box(.29,.51,.12,.082,.075,.075,"a98e60");
   });
-  const reedFootY=.138;
-  const gramReeds=Array.from({length:7},(_,band)=>part(()=>{
-    const x=(band-3)*.13;
-    const strip=(halfWidth,low,high,z,paint,shine)=>face([
-      [x-halfWidth,low,z],[x+halfWidth,low,z],[x+halfWidth,high,z],[x-halfWidth,high,z]
-    ],paint,0,shine);
-    strip(.040,reedFootY,reedFootY+.130,.496,"bb965d",.55);
-    strip(.040,reedFootY+.104,reedFootY+.130,.497,"e1bc76",.72);
-  }));
   const gramRecord=part(()=>{
     turned(0,0,[[.355,.425],[.375,.44],[.396,.435]],24,"292a28",.36);
     turned(0,0,[[.397,.135],[.403,.135]],16,"a17442",.43);
@@ -482,14 +569,6 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
     }
     box(.072,.407,.02,.058,.006,.025,"e0c48a");
   });
-  // Stretch only the cabinet's middle course; everything above its lip moves up intact.
-  function cabinetY(y){
-    return y+.5*Math.max(0,Math.min(.30,y)-.11);
-  }
-  for(let i=gramBase.start+1;i<gramRecord.end;i+=7) vertices[i]=cabinetY(vertices[i]);
-  for(const point of gramHit) point[1]=cabinetY(point[1]);
-  hornMouth[1]=cabinetY(hornMouth[1]);
-  const reedFoot=cabinetY(reedFootY);
   // From the right edge, the open shelf faces across the table. The backboard and feet
   // extend behind the books; the low lip leaves a clear path to pull a volume out.
   const [bloodborne,nightreign]=bookPrints;
@@ -501,32 +580,49 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
   const bookGap=.13;
   const rowWidth=bindings.reduce((sum,book)=>sum+book.width,0)+bookGap*(bindings.length-1);
   const bookend=rowWidth/2+.15;
-  const shelfWidth=2*bookend+.18;
+  const shelfWidth=2*bookend+.18, shelfHalf=shelfWidth*.5;
+  const shelfShadow=contactShadow([
+    [-shelfHalf+.13,-.94],[shelfHalf-.13,-.94],[shelfHalf,-.81],[shelfHalf,.59],
+    [shelfHalf-.13,.72],[-shelfHalf+.13,.72],[-shelfHalf,.59],[-shelfHalf,-.81]
+  ],.175,-.30);
   // The upright cheeks sit just outside the red and blue covers. Their bevel
   // and open front leave a strip of binding to catch with the pointer.
   const guards=bindings.map((book,i)=>{
     if(i===0) return null;
     const edge=rowWidth/2-bindings.slice(i+1).reduce((sum,b)=>sum+b.width+bookGap,0);
-    const x=edge+.026, h=i===2 ? .84 : .75, back=-.54, front=.43;
+    const x=edge+.026, h=i===2 ? (castle ? .61 : .69) : .60, back=-.82, front=.34;
     const profile=[[.18,back],[h+.18,back],[h+.18,front-.13],[h+.08,front],[.18,front]];
     return [x,x+.052].map(px=>profile.map(([y,z])=>[px,y,z]));
   });
   const shelf=part(()=>{
-    if(castle) for(const side of [-1,1]){
-      const x=side*(shelfWidth/2-.07);
-      turned(x,-.80,[[.15,.09],[1.50,.064],[1.59,.10],[1.72,.012]],6,"9da994",.45);
+    if(castle){
+      slab(shelfWidth+.09,1.68,0,.10,.095,"34342c","58584a");
+      slab(shelfWidth,1.60,.10,.18,.075,"515346","686756");
+      box(0,.142,.77,shelfWidth-.14,.035,.04,"96947a",1);
+      box(0,.81,-.85,shelfWidth-.06,1.29,.14,"4e5145",1);
+      box(0,1.49,-.85,shelfWidth+.02,.09,.19,"777767",1);
+      for(const side of [-1,1]){
+        const x=side*(shelfHalf-.064);
+        box(x,.82,-.83,.128,1.29,.16,"616357",2);
+        box(x,1.48,-.83,.151,.11,.18,"838271");
+      }
+    }else{
+      box(0,.09,-.12,shelfWidth,.18,1.65,"745039",1);
+      box(0,.145,.708,shelfWidth+.02,.055,.035,"b08a5a",1);
+      box(0,.83,-.85,shelfWidth-.06,1.46,.13,"664838",1);
+      box(0,1.57,-.85,shelfWidth+.01,.075,.18,"986e49",1);
     }
-    box(0,.09,-.12,shelfWidth,.18,1.65,"745039",1);
-    box(0,.145,.708,shelfWidth+.02,.055,.035,"b08a5a",1);
-    box(0,.83,-.85,shelfWidth-.06,1.46,.13,"664838",1);
-    box(0,1.57,-.85,shelfWidth+.01,.075,.18,"986e49",1);
+    // The outer cheek overlaps the upright as well as the rear panel.
+    const outerGuard=guards.at(-1);
+    const uprightX=(outerGuard[0][0][0]+outerGuard[1][0][0])*.5;
+    box(uprightX,castle ? .815 : .86,-.82,.095,castle ? 1.29 : 1.38,.13,castle ? "56594b" : "805b42",2);
     for(const guard of guards.filter(Boolean)){
       const [inside,outside]=guard;
-      face(inside,"695039",2);
-      face([...outside].reverse(),"896448",2);
+      face(inside,castle ? "555647" : "684834",2,.17);
+      face([...outside].reverse(),castle ? "737664" : "896244",2,.23);
       for(let i=0;i<inside.length;i++){
         const j=(i+1)%inside.length;
-        face([inside[i],inside[j],outside[j],outside[i]],i===1||i===2 ? "b58b5b" : "715039",1);
+        face([inside[i],inside[j],outside[j],outside[i]],i===1||i===2 ? (castle ? "858572" : "b58b5b") : (castle ? "494c40" : "715039"),1);
       }
     }
   });
@@ -571,7 +667,7 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
     return {...geometry,offset,width,height,depth,label,musicBook,guard:guards[index]?.flat()};
   });
   // A pinned cord and stepped brass bezel stand proud of the back wall.
-  const mirrorX=-2.62, mirrorY=3.90, mirrorZ=-5.36;
+  const mirrorX=-4.38, mirrorY=4.29, mirrorZ=-5.36-rearSetback;
   const mirrorWidth=.78;
   const mirrorPoint=([x,y],depth)=>[mirrorX+x*mirrorWidth,mirrorY+y,mirrorZ+depth];
   const octagon=[[-.36,.71],[.36,.71],[.65,.42],[.65,-.42],[.36,-.71],[-.36,-.71],[-.65,-.42],[-.65,.42]];
@@ -594,16 +690,8 @@ window.buildCabinMesh = function buildCabinMesh(room="cabin", lowDetail=false, b
     glass([[-.24,-.33],[-.18,-.27],[-.15,-.34],[-.20,-.43]],"9a8967");
     glass([[-.22,-.46],[-.17,-.43],[-.18,-.49]],"7a7660");
   });
-  const props = { tableRearEdge, playerSlots, mirror, mirrorRim:rim(1,.10), deckShadow, bellShadow, watchShadow, deckBase, leaves, bellBase, dome, plunger, watchCase, watchHand, gramShadow, gramBase, gramReeds, reedFoot, gramRecord, gramHit, hornMouth, shelf, books };
-  const shadowStart=vertices.length;
-  for (const [radius,color,height] of [[.78,"473022",1.534],[.52,"362820",1.536]]) {
-    const rim=Array.from({length:14},(_,i)=>{
-      const angle=i*Math.PI/7;
-      return [radius*Math.cos(angle),height,-1.17+radius*.45*Math.sin(angle)];
-    });
-    face(rim,color,0,.40);
-  }
-  return {vertices:new Float32Array(vertices),props,flames,clusterOrigin,clusterStart,clusterEnd,shadowStart,moon,moonDisc,clouds};
+  const props = { tableRearEdge, playerSlots, mirror, mirrorRim:rim(1,.10), deckShadow, bellShadow, watchShadow, deckBase, leaves, bellBase, dome, plunger, watchCase, watchHand, gramShadow, gramBase, gramHorn, gramRecord, gramHit, hornHit, hornPivot, hornMouth, shelfShadow, shelf, books };
+  return {vertices:new Float32Array(vertices),props,flames,clusterOrigin,clusterStart,clusterEnd,moon,moonDisc,clouds};
 };
 
 // Map the flat artwork onto a perspective quadrilateral in the iframe viewport.

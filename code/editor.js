@@ -57,16 +57,15 @@
       <button type="button" class="button" data-track-action="import">导入音频到整站 ZIP</button>
       <input class="track-import" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac,.aac,.opus" multiple hidden>
       <button type="button" class="button" data-track-action="add">＋ 添加音乐地址</button></div>
-      <p>同步文件夹后，用下载的 site-content.js 替换 assets/site-content.js。发布时一起上传新增音频。使用「导入音频到整站 ZIP」的文件仅存于浏览器，需随 ZIP 发布。</p></section>`;
+      <p>同步文件夹后，用下载的 site-content.js 替换 code/site-content.js。发布时一起上传新增音频。使用「导入音频到整站 ZIP」的文件仅存于浏览器，需随 ZIP 发布。</p></section>`;
   }
   function refreshPlaylist() {
     root.querySelector("#playlist").outerHTML = playlistEditor();
   }
   function render(openProjects=[], openPosts=[]) {
     const basics = [
-      field("meta.siteTitle","浏览器标签标题"), field("profile.name","首页姓名"),
-      field("profile.eyebrow","姓名下方的职业方向"), field("profile.headline","首页辅助标题"),
-      field("profile.intro","职业下方短文","textarea","显示在牌桌上的职业名称和「浏览项目」之间，支持换行。留空可隐藏。"),
+      field("meta.siteTitle","浏览器标签标题"), field("profile.name","首页无障碍标题中的姓名"),
+      field("profile.headline","首页无障碍标题中的职业方向"),
       field("profile.profileTitle","简介区标题"), field("profile.profileCopy","个人简介正文","textarea","显示在首页的个人简介区域。"),
       field("home.aboutIntro","简介区引言","textarea"), field("home.projectsIntro","项目区引言","textarea")
     ].join("");

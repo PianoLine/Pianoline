@@ -12,12 +12,12 @@
   let room="cabin";
   try { if(resumeTable && sessionStorage.getItem(roomKey)==="castle") room="castle"; }
   catch { /* The room still switches without session storage. */ }
-  let rest,props,flames,clusterOrigin,clusterStart,clusterEnd,shadowStart,moon,moonDisc,clouds;
+  let rest,props,flames,clusterOrigin,clusterStart,clusterEnd,moon,moonDisc,clouds;
   let mesh,movingVertices,windowVertices,vertexCount,objectIds,trays,projected;
   let geometry;
   function loadRoom(){
     const lowDetail=matchMedia("(pointer:coarse) and (max-width:1000px)").matches;
-    ({vertices:rest,props,flames,clusterOrigin,clusterStart,clusterEnd,shadowStart,moon,moonDisc,clouds}=window.buildCabinMesh(room,lowDetail,bookPrints));
+    ({vertices:rest,props,flames,clusterOrigin,clusterStart,clusterEnd,moon,moonDisc,clouds}=window.buildCabinMesh(room,lowDetail,bookPrints));
     mesh=rest.slice();
     movingVertices=mesh.subarray(clusterStart);
     windowVertices=mesh.subarray(moonDisc.start,clouds.at(-1)?.end ?? moonDisc.end);
@@ -147,6 +147,10 @@
     }
   }
 
+  // Match the contrast curve and black contact shadows in both renderers.
+  const shadowToe=.04, shadowShoulder=.225, shadowDensity=2.12;
+  const wallMaterialOffset=8, wallShadowFill=.82;
+
   function gpuRenderer(gl) {
     function compile(type, source) {
       const shader=gl.createShader(type);
@@ -156,14 +160,14 @@
     }
     const vertex = compile(gl.VERTEX_SHADER, `attribute vec3 position,tint; attribute float grain,objectId;
 uniform vec4 right,up,forward; uniform vec2 scale;
-varying vec3 world,color; varying float material,id;
+varying vec3 world,color; varying float surface,id;
 void main(){
  vec4 p=vec4(position,1.); float depth=dot(p,forward);
  gl_Position=vec4(dot(p,right)*scale.x,dot(p,up)*scale.y,1.0025*depth-.20025,depth);
- world=position; color=tint; material=grain; id=objectId;
+ world=position; color=tint; surface=grain; id=objectId;
 }`);
     const fragment = compile(gl.FRAGMENT_SHADER, `precision mediump float;
-varying vec3 world,color; varying float material;
+varying vec3 world,color; varying float surface;
 uniform vec4 lamps[5];
 uniform float roomLight;
 uniform float exteriorLight;
@@ -177,7 +181,12 @@ bool outlinedBy(vec2 uv,vec2 center){
  return neighbor.r>0. && abs(neighbor.r-center.r)>.002 && neighbor.g>=center.g;
 }
 void main(){
- if(material>4.5){gl_FragColor=vec4(.045,.029,.018,(material-5.)*(.36+.64*roomLight));return;}
+ bool wall=surface>=${(wallMaterialOffset-.5).toFixed(1)};
+ float material=wall ? surface-${wallMaterialOffset.toFixed(1)} : surface;
+ if(material>4.5){
+   float alpha=min(.94,(material-5.)*${shadowDensity}*(.78+.22*roomLight));
+   gl_FragColor=vec4(0.,0.,0.,alpha);return;
+ }
  vec2 uv=gl_FragCoord.xy*texel, center=texture2D(visibility,uv).rg;
  if(outlinedBy(uv+vec2(texel.x,0.),center) || outlinedBy(uv-vec2(texel.x,0.),center) ||
     outlinedBy(uv+vec2(0.,texel.y),center) || outlinedBy(uv-vec2(0.,texel.y),center)){
@@ -212,6 +221,7 @@ void main(){
      active+=weight*lamps[i].w;
    }
    float lit=.56*active/possible+.44*roomLight;
+   if(material>=0.) lit*=.55+.45*lit;
    c*=vec3(.07,.095,.14)+vec3(.93,.905,.86)*lit;
    if(material<3.5) c+=candleColor*active;
    if(material< -3.5) c+=vec3(.055,.066,.065)*night;
@@ -222,6 +232,11 @@ void main(){
      c+=(color*vec3(.77,.68,.50)+vec3(.052,.043,.029))*falloff*falloff*spotlight.w;
    }
  }
+ if(material>=0.){
+   float luminance=dot(c,vec3(.2126,.7152,.0722));
+   float contrast=smoothstep(${shadowToe},${shadowShoulder},luminance);
+   c*=wall ? mix(contrast,1.,${wallShadowFill}) : contrast;
+ }
  vec2 px=floor(gl_FragCoord.xy);
  float d=mod(px.x,2.)*.5+mod(px.y,2.)*.25-.375;
  c=floor(c*43.+.5+d*.68)/43.;
@@ -229,9 +244,9 @@ void main(){
 }`);
     // Only the nearest solid surface contributes an ID. Translucent footprints cast no outline.
     const maskFragment=compile(gl.FRAGMENT_SHADER,`precision mediump float;
-varying float material,id;
+varying float surface,id;
 void main(){
- if(material>4.5) discard;
+ if(surface>4.5 && surface<${(wallMaterialOffset-.5).toFixed(1)}) discard;
  gl_FragColor=vec4(id,min(1.,4.*gl_FragCoord.w),0.,1.);
 }`);
     function link(fragmentShader){
@@ -349,7 +364,7 @@ void main(){
     const pack=(r,g,b)=> (255<<24) | (b<<16) | (g<<8) | r;
     const palette=new Uint32Array(vertexCount/3*4);
     const litTones=new Uint32Array(4);
-    function shadeTriangle(i,material,x,y,z){
+    function shadeTriangle(i,material,wall,x,y,z){
       if(material===-5){
         const k=i*7;
         const channel=j=>Math.round(85*(mesh[k+j]+mesh[k+7+j]+mesh[k+14+j]));
@@ -371,7 +386,8 @@ void main(){
           const weight=1/(.42+dx*dx+dy*dy+dz*dz);
           total+=weight; active+=weight*lights[k+3];
         }
-        const lit=.56*active/total+.44*ambient;
+        const light=.56*active/total+.44*ambient;
+        const lit=material>=0 ? light*(.55+.45*light) : light;
         red=.07+.93*lit; green=.095+.905*lit; blue=.14+.86*lit;
         if(material<3.5){
           addR=(room==="castle"?3:21.2)*active;
@@ -390,7 +406,12 @@ void main(){
       }
       for(let t=0;t<4;t++){
         const c=palette[i/3*4+t];
-        litTones[t]=pack(Math.min(255,(c&255)*red+addR),Math.min(255,(c>>>8&255)*green+addG),Math.min(255,(c>>>16&255)*blue+addB));
+        const r=(c&255)*red+addR, g=(c>>>8&255)*green+addG, b=(c>>>16&255)*blue+addB;
+        const luminance=(.2126*r+.7152*g+.0722*b)/255;
+        const tone=Math.min(1,Math.max(0,(luminance-shadowToe)/(shadowShoulder-shadowToe)));
+        const contrast=material>=0 ? tone*tone*(3-2*tone) : 1;
+        const gain=wall ? contrast+(1-contrast)*wallShadowFill : contrast;
+        litTones[t]=pack(Math.min(255,r*gain),Math.min(255,g*gain),Math.min(255,b*gain));
       }
     }
     for(let i=0;i<vertexCount;i+=3){
@@ -424,10 +445,11 @@ void main(){
         if(Math.abs(det)<.08 || Math.min(d,xyDepth[j+5],xyDepth[j+8])<=0) continue;
         const left=Math.max(0,Math.floor(Math.min(x,x+bx,x+cx))), rightX=Math.min(w-1,Math.ceil(Math.max(x,x+bx,x+cx)));
         const top=Math.max(0,Math.floor(Math.min(y,y+by,y+cy))), bottom=Math.min(h-1,Math.ceil(Math.max(y,y+by,y+cy)));
-        const k=i*7,material=mesh[k+6];
-        const shadow=(material-5)*(.36+.64*ambient);
+        const k=i*7, surface=mesh[k+6], wall=surface>=wallMaterialOffset-.5;
+        const material=wall ? surface-wallMaterialOffset : surface;
+        const shadow=Math.min(.94,(material-5)*shadowDensity*(.78+.22*ambient));
         const sampleAcross=material>=0 && material<4.5 && (rightX-left)*(bottom-top)>2200;
-        if(shadow<=0 && !sampleAcross) shadeTriangle(i,material,
+        if(shadow<=0 && !sampleAcross) shadeTriangle(i,material,wall,
           (mesh[k]+mesh[k+7]+mesh[k+14])/3,(mesh[k+1]+mesh[k+8]+mesh[k+15])/3,(mesh[k+2]+mesh[k+9]+mesh[k+16])/3);
         const ux=cy/det,uy=-cx/det,vx=-by/det,vy=bx/det, db=xyDepth[j+5]-d,dc=xyDepth[j+8]-d;
         for(let py=top;py<=bottom;py++){
@@ -440,13 +462,13 @@ void main(){
             depths[index]=z;
             if(shadow>0) {
               const base=pixels[index], keep=1-shadow;
-              pixels[index]=pack((base&255)*keep+11*shadow,((base>>>8)&255)*keep+7*shadow,((base>>>16)&255)*keep+5*shadow);
+              pixels[index]=pack((base&255)*keep,((base>>>8)&255)*keep,((base>>>16)&255)*keep);
               continue;
             }
             visibleIds[index]=objectIds[i];
             if(sampleAcross && px>=nextSample){
               const a=(1-u-v)*d/z,b=u*xyDepth[j+5]/z,c=v*xyDepth[j+8]/z;
-              shadeTriangle(i,material,a*mesh[k]+b*mesh[k+7]+c*mesh[k+14],
+              shadeTriangle(i,material,wall,a*mesh[k]+b*mesh[k+7]+c*mesh[k+14],
                 a*mesh[k+1]+b*mesh[k+8]+c*mesh[k+15],a*mesh[k+2]+b*mesh[k+9]+c*mesh[k+16]);
               nextSample=px+12;
             }
@@ -798,7 +820,7 @@ void main(){
   gramOutline.layer.classList.add("gram-outline");
   const note=document.createElement("canvas");
   note.className="horn-note";
-  note.width=9; note.height=9;
+  note.width=11; note.height=11;
   note.hidden=true;
   note.setAttribute("aria-hidden","true");
   arena.insertBefore(note,encounter);
@@ -808,40 +830,54 @@ void main(){
     ["   #####","   #####","   #   #","   #   #","   #   #"," ### ###","#### ###"," ##"],
     ["    #","    ##","    ###","    # #","    #","  ###"," ####","  ##"]
   ];
-  const bandLevels=new Float32Array(7), reedHeights=new Float32Array(7);
-  let lastMeterQuery=-Infinity, lastSample=-Infinity, bassFloor=0, strongBeat=false;
-  function receiveBands(bands){
-    if(!spinning) return;
-    if(!Array.isArray(bands) || bands.length!==7){bandLevels.fill(0);strongBeat=false;return;}
-    bandLevels.set(bands);
-    const now=performance.now(), bass=.65*bandLevels[0]+.35*bandLevels[1];
-    strongBeat=now-lastSample<400 && bass>.31 && bass>bassFloor+.075;
-    bassFloor+=(bass-bassFloor)*(1-Math.exp(-Math.max(1,now-lastSample)/380));
-    lastSample=now;
-  }
-  let nextNote=0, noteStart=-Infinity, noteDrift=0;
-  function drawHornNote(now,projectLocal){
-    if(!spinning || motion.matches || !ink){note.hidden=true; return;}
-    if(strongBeat && now>=nextNote){
+  let noteStart=-Infinity, noteInterval=0, noteDrift=0, nextGlyph=0;
+  let pulseStart=-Infinity, nextPulse=0, pulseDepth=0, pulseDuration=0;
+  function advanceHornNote(now){
+    if(!spinning || motion.matches) return Infinity;
+    if(now-noteStart>=noteInterval){
       noteStart=now;
-      nextNote=now+1600;
-      noteDrift=.23+Math.random()*.24;
-      ink.clearRect(0,0,note.width,note.height);
-      ink.fillStyle="#dbc28a";
-      const glyph=noteGlyphs[Math.floor(Math.random()*noteGlyphs.length)];
-      glyph.forEach((row,y)=>{
-        for(let x=0;x<row.length;x++) if(row[x]==="#") ink.fillRect(x,y,1,1);
-      });
+      noteInterval=820+Math.random()*780;
+      noteDrift=.24+Math.random()*.24;
+      if(ink){
+        ink.clearRect(0,0,note.width,note.height);
+        const glyph=noteGlyphs[nextGlyph];
+        nextGlyph=(nextGlyph+1)%noteGlyphs.length;
+        ink.fillStyle="#322216";
+        glyph.forEach((row,y)=>{
+          for(let x=0;x<row.length;x++) if(row[x]==="#"){
+            ink.fillRect(x,y+1,3,1);
+            ink.fillRect(x+1,y,1,3);
+          }
+        });
+        ink.fillStyle="#ffe2a0";
+        glyph.forEach((row,y)=>{
+          for(let x=0;x<row.length;x++) if(row[x]==="#") ink.fillRect(x+1,y+1,1,1);
+        });
+      }
     }
-    const t=(now-noteStart)/850;
-    note.hidden=t>=1;
+    return now-noteStart;
+  }
+  function advanceHornPulse(now){
+    if(!spinning || motion.matches) return 0;
+    if(now>=nextPulse){
+      pulseStart=now;
+      nextPulse=now+960+Math.random()*980;
+      pulseDepth=.025+Math.random()*.025;
+      pulseDuration=180+Math.random()*120;
+    }
+    const age=now-pulseStart;
+    return age<pulseDuration ? pulseDepth*Math.sin(Math.PI*age/pulseDuration) : 0;
+  }
+  function drawHornNote(age,projectLocal,[mx,my,mz]){
+    const t=age/640;
+    note.hidden=t>=1 || !ink;
     if(note.hidden) return;
-    const [mx,my,mz]=props.hornMouth;
-    const [px,py]=projectLocal([mx+.16+t*noteDrift,my+.13+.57*t,mz+.18]);
-    const size=1+Math.max(1,Math.min(3,Math.round((projectLocal([mx,my,mz])[1]-projectLocal([mx,my+1,mz])[1])/55)));
-    note.style.width=note.style.height=(note.width*size)+"px";
-    note.style.transform="translate("+Math.round(px-note.width*size/2)+"px,"+Math.round(py-note.height*size/2)+"px)";
-    note.style.opacity=(.48+.24*roomLight)*Math.min(1,t/.18,(1-t)/.26);
+    const [px,py]=projectLocal([mx+.10+t*noteDrift,my+.10+.79*t,mz+.19]);
+    const height=projectLocal([mx,my,mz])[1]-projectLocal([mx,my+1,mz])[1];
+    const size=Math.max(22,Math.min(44,height*.40));
+    note.style.width=note.style.height=Math.round(size)+"px";
+    note.style.transform="translate("+Math.round(px-size/2)+"px,"+Math.round(py-size/2)+"px)";
+    note.style.opacity=.83*Math.min(1,t/.10,(1-t)/.22);
   }
   let spinning=false, recordAngle=0;
   const embeddedTable=window.parent!==window && new URLSearchParams(location.search).has("embed");
@@ -854,18 +890,16 @@ void main(){
     if(state.playing!==spinning){
       note.hidden=true;
       noteStart=-Infinity;
-      nextNote=0; bassFloor=0; strongBeat=false; lastSample=-Infinity;
-      bandLevels.fill(0);
+      pulseStart=-Infinity;
+      nextPulse=performance.now()+250+Math.random()*400;
     }
     spinning=state.playing;
     schedule();
   }
   window.addEventListener("message",event=>{
     if(embeddedTable && event.source===window.parent && event.data?.type==="portfolio-music-state") reflectMusic(event.data);
-    if(embeddedTable && event.source===window.parent && event.data?.type==="portfolio-music-levels") receiveBands(event.data.bands);
   });
   window.addEventListener("portfolio-music-state",event=>reflectMusic(event.detail));
-  window.addEventListener("portfolio-music-levels",event=>receiveBands(event.detail.bands));
   gram.onclick=()=>{
     requestMusic("portfolio-music-shuffle");
     arena.dispatchEvent(new Event("record-change"));
@@ -1112,7 +1146,6 @@ void main(){
     const actorX=narrow && !landscape ? .07*w/focal*backDepth : 0;
     const sceneTime=motion.matches ? 0 : now*.001;
     const recoil=seconds<.58 ? (heavyHit ? 2.7 : .50)*Math.exp(-seconds*7.7)*Math.sin(seconds*16) : 0;
-    for(let i=shadowStart;i<mesh.length;i+=7) mesh[i]=rest[i]+actorX;
     // Project the elbows and crown. The portrait box hugs the opaque 84 × 121 px of the master.
     const footY=1.535+.12*recoil, footZ=actorZ-1.32*recoil;
     // Leave room above the hair for the speech bubble on short or ultrawide screens.
@@ -1132,7 +1165,7 @@ void main(){
     // Leave room between the candle cluster and the gramophone on portrait displays.
     const candleScale=narrow ? .85 : 1;
     const clusterZ=narrow ? -.74 : clusterOrigin.z;
-    const clusterX=narrow ? -.245*w/focal*(eyeZ-clusterZ) : clusterOrigin.x;
+    const clusterX=narrow ? -.225*w/focal*(eyeZ-clusterZ) : clusterOrigin.x+.24;
     for(let i=clusterStart;i<clusterEnd;i+=7){
       mesh[i]=clusterX+(rest[i]-clusterOrigin.x)*candleScale;
       mesh[i+1]=1.53+(rest[i+1]-1.53)*candleScale;
@@ -1164,10 +1197,10 @@ void main(){
       const corners = quad.map(point => project(...point));
       slot.style.transform = fitCardPlane(corners, 160, 224);
     });
-    // On narrow screens the title occupies the lower left wall.
+    // Keep the mirror and inscription together on the left wall at narrow widths.
     const portraitLayout=narrow && !landscape;
-    const mirrorDX=portraitLayout ? 1.15 : 0;
-    const mirrorDY=portraitLayout ? 1.86+Math.max(0,390-width)/70 : 0;
+    const mirrorDX=portraitLayout ? .22 : 0;
+    const mirrorDY=portraitLayout ? .03 : 0;
     fitHitPolygon(mirrorButton,props.mirrorRim.map(([x,y,z])=>project(x+mirrorDX,y+mirrorDY,z)),narrow ? 8 : 0);
     mirrorButton.hidden=false;
     for(let i=props.mirror.start;i<props.mirror.end;i+=7){
@@ -1256,42 +1289,37 @@ void main(){
     const dark=Math.max(0,1-exposure/.80);
     encounter.style.setProperty("--red-glow",(dark*dark*(3-2*dark)).toFixed(3));
     const compact=width<=1050;
-    const deckAnchor=tablePosition(narrow ? .19 : compact ? .235 : .125, narrow ? 3.5 : compact ? 2.87 : 3.76, compact ? .55 : .52,w,focal,width);
-    const shuffleAnchor=tablePosition(landscape ? .31 : narrow ? .50 : compact ? .43 : .245, narrow ? 3.72 : compact ? 3.13 : 3.83, narrow ? .5 : .55,w,focal,width);
-    const bellAnchor=tablePosition(narrow ? .80 : compact ? .72 : .735, narrow ? 3.57 : compact ? 3.45 : 3.66, narrow ? .52 : .594,w,focal,width);
-    const gramAnchor=tablePosition(narrow ? .115 : .202, narrow ? 1.60 : 1.67,narrow ? .54 : .90,w,focal,width);
+    const deckAnchor=tablePosition(narrow ? .205 : compact ? .235 : .149, narrow ? 3.5 : compact ? 2.87 : 3.76, compact ? .60 : .57,w,focal,width);
+    const shuffleAnchor=tablePosition(landscape ? .32 : narrow ? .50 : compact ? .43 : .285, narrow ? 3.72 : compact ? 3.13 : 3.83, narrow ? .5 : .55,w,focal,width);
+    const bellAnchor=tablePosition(narrow ? .849 : compact ? .796 : .807, narrow ? 3.57 : compact ? 3.45 : 3.66, narrow ? .52 : .594,w,focal,width);
+    const gramAnchor=tablePosition(narrow ? .129 : .166, narrow ? 1.69 : 1.67,narrow ? .61 : 1.08,w,focal,width);
     const gramYaw=.15, gc=Math.cos(gramYaw), gs=Math.sin(gramYaw);
     placePart(props.gramShadow,gramAnchor,0,gramYaw);
     placePart(props.gramBase,gramAnchor,0,gramYaw);
-    if(spinning && now-lastMeterQuery>=(motion.matches ? 120 : 60)){
-      lastMeterQuery=now;
-      requestMusic("portfolio-music-meter-query");
-    }
-    let reedsMoving=false;
-    props.gramReeds.forEach((reed,i)=>{
-      const target=spinning && now-lastSample<450 ? bandLevels[i] : 0;
-      const step=1-Math.exp(-delta/(target>reedHeights[i] ? 35 : 115));
-      reedHeights[i]+=(target-reedHeights[i])*step;
-      if(Math.abs(target-reedHeights[i])<.008) reedHeights[i]=target;
-      else reedsMoving=true;
-      placePart(reed,gramAnchor,0,gramYaw);
-      for(let k=reed.start;k<reed.end;k+=7){
-        const height=props.reedFoot+(rest[k+1]-props.reedFoot)*(.13+.87*reedHeights[i]);
-        mesh[k+1]=1.533+height*gramAnchor.scale;
-      }
-    });
+    const noteAge=advanceHornNote(now);
+    const squeeze=advanceHornPulse(now);
+    const hornScale=1-squeeze, [hx,hy,hz]=props.hornPivot;
+    const hornAnchor={
+      x:gramAnchor.x+gramAnchor.scale*squeeze*(hx*gc+hz*gs),
+      z:gramAnchor.z+gramAnchor.scale*squeeze*(hz*gc-hx*gs),
+      scale:gramAnchor.scale*hornScale
+    };
+    placePart(props.gramHorn,hornAnchor,hy*squeeze/hornScale,gramYaw);
     placePart(props.gramRecord,gramAnchor,0,gramYaw,0,true,recordAngle);
     const projectGram=([gx,gy,gz])=>project(gramAnchor.x+(gx*gc+gz*gs)*gramAnchor.scale,
       1.533+gy*gramAnchor.scale,gramAnchor.z+(gz*gc-gx*gs)*gramAnchor.scale);
-    const gramHull=fitHitPolygon(gram,props.gramHit.map(projectGram),2);
-    const [hornX]=projectGram(props.hornMouth);
+    const squeezeHorn=([x,y,z])=>[x*hornScale+hx*squeeze,y*hornScale+hy*squeeze,z*hornScale+hz*squeeze];
+    const gramHull=fitHitPolygon(gram,[...props.gramHit,...props.hornHit.map(squeezeHorn)].map(projectGram),2);
+    const mouth=squeezeHorn(props.hornMouth);
+    const [hornX]=projectGram(mouth);
     gramTip.style.left=Math.min(width-70,Math.max(70,hornX))+"px";
     gramTip.style.top=Math.min(...gramHull.map(p=>p[1]))+"px";
-    drawHornNote(now,projectGram);
+    drawHornNote(noteAge,projectGram,mouth);
     followModel(gramOutline.layer,gramOutline,props.gramBase.start,props.gramRecord.end,camera,focal,w,h,width,height);
-    const shelfAnchor=tablePosition(narrow ? .88 : .924, narrow ? 1.78 : compact ? 2.62 : 3.12,
-      narrow ? .54 : Math.min(1.06,width/1370)*.88,w,focal,width);
+    const shelfAnchor=tablePosition(narrow ? .866 : .858, narrow ? 1.17 : 1.19,
+      narrow ? .585 : Math.min(1.06,width/1370)*1.04,w,focal,width);
     const shelfYaw=narrow ? -.68 : -1.36, co=Math.cos(shelfYaw), si=Math.sin(shelfYaw);
+    placePart(props.shelfShadow,shelfAnchor,0,shelfYaw);
     placePart(props.shelf,shelfAnchor,0,shelfYaw);
     let bookMoving=false;
     for(const volume of volumes){
@@ -1466,10 +1494,10 @@ void main(){
       arena.classList.add("modeled");
       arena.dispatchEvent(new Event("cabin-painted"));
     }
-    if((spinning || reedsMoving) && motion.matches) idleTimer=setTimeout(schedule,80);
+    if(spinning && motion.matches) idleTimer=setTimeout(schedule,80);
     else if(!motion.matches) {
       if(bookMoving || spotMoving || changingLight || watchTilt!==watchTarget || stackLift!==liftTarget || cutting || drawTime<250 || returnTime<240 || bellTime<500 || kick || seconds<.6 || Math.abs(targetX-x)+Math.abs(targetY-y)>.001) schedule();
-      else idleTimer=setTimeout(schedule,narrow ? (gpu ? 70 : 135) : (gpu ? 50 : 105));
+      else idleTimer=setTimeout(schedule,spinning ? (gpu ? 24 : 40) : narrow ? (gpu ? 70 : 135) : (gpu ? 50 : 105));
     }
   }
   function center(){targetX=targetY=0; schedule();}

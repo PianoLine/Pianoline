@@ -14,8 +14,8 @@
   portrait.append(mist);
   const names = window.portfolioSkinNames;
   const sources = {
-    brocade: "art/celadon-brocade-sheet.png?v=brocade-artist-d8123951",
-    dream: "art/dream-doll-idle.png?v=dream-red-book"
+    brocade: "../assets/media/scene/celadon-brocade-sheet.png?v=brocade-artist-d8123951",
+    dream: "../assets/media/scene/dream-doll-idle.png?v=dream-red-book"
   };
   const ready = new Map();
   let busy = false, desired = "celadon";

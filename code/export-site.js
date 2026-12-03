@@ -37,24 +37,22 @@
   window.exportPortfolioWebsite = async function (draft) {
     draft = JSON.parse(JSON.stringify(draft));
     if (location.protocol === "file:") throw new Error("请使用在线编辑页下载完整网站，本地文件无法读取其他文件");
-    const paths = new Set(["index.html", "editor.html", "posts.html", "assets/styles.css", "assets/fonts/titles.css", "assets/ghost-mark.png", "assets/fonts/fusion-pixel-12-zh-hans.woff2", "assets/fonts/LICENSE.txt", "assets/main.js", "assets/schema.js", "assets/site.js", "assets/editor.js", "assets/export-site.js", "interactive/index.html", "interactive/prototype.css", "interactive/prototype.js", "interactive/table-audio.js", "interactive/cabin-mesh.js", "interactive/cabin-view.js", "interactive/portrait-light.js", "interactive/art/celadon-ghost.png", "interactive/art/celadon-ghost-expression.png", "interactive/art/project-stamps.png"]);
+    const paths = new Set(["index.html", "editor.html", "posts.html", "code/styles.css", "code/titles.css", "assets/media/ghost-mark.png", "assets/fonts/fusion-pixel-12-zh-hans.woff2", "assets/fonts/LICENSE.txt", "code/main.js", "code/schema.js", "code/site.js", "code/editor.js", "code/export-site.js", "code/scene.html", "code/scene/prototype.css", "code/scene/prototype.js", "code/scene/table-audio.js", "code/scene/cabin-mesh.js", "code/scene/cabin-view.js", "code/scene/portrait-light.js", "assets/media/scene/celadon-ghost.png", "assets/media/scene/celadon-ghost-expression.png", "assets/media/scene/project-stamps.png"]);
     paths.add("projects/detail.html");
-    paths.add("assets/playlist-files.js");
-    paths.add("assets/site-music.js");
-    paths.add("assets/music-spectrum.js");
-    paths.add("assets/gramophone-scores.js");
-    paths.add("assets/site-music.css");
-    paths.add("interactive/ghost-idle.js");
-    paths.add("interactive/art/book-prints.js");
-    paths.add("interactive/art/bloodborne.png");
-    paths.add("interactive/art/nightreign.png");
-    paths.add("interactive/card-art.js");
-    paths.add("interactive/art/celadon-idle.png");
-    paths.add("interactive/art/celadon-idle-expression.png");
-    paths.add("interactive/art/celadon-brocade-sheet.png");
-    paths.add("interactive/art/dream-doll-idle.png");
-    paths.add("interactive/skin-mirror.js");
-    paths.add("interactive/golden-veil.js");
+    paths.add("code/playlist-files.js");
+    paths.add("code/site-music.js");
+    paths.add("code/site-music.css");
+    paths.add("code/scene/ghost-idle.js");
+    paths.add("code/scene/book-prints.js");
+    paths.add("assets/media/scene/bloodborne.png");
+    paths.add("assets/media/scene/nightreign.png");
+    paths.add("code/scene/card-art.js");
+    paths.add("assets/media/scene/celadon-idle.png");
+    paths.add("assets/media/scene/celadon-idle-expression.png");
+    paths.add("assets/media/scene/celadon-brocade-sheet.png");
+    paths.add("assets/media/scene/dream-doll-idle.png");
+    paths.add("code/scene/skin-mirror.js");
+    paths.add("code/scene/golden-veil.js");
     for (const project of draft.projects || []) {
       if (!project.sharedPage) paths.add(window.portfolioProjectPath(project));
     }
@@ -91,7 +89,7 @@
       return { name: path, bytes: new Uint8Array(await response.arrayBuffer()) };
     }));
     for (const [name, file] of musicFiles) files.push({name, bytes: new Uint8Array(await file.arrayBuffer())});
-    files.push({ name: "assets/site-content.js", bytes: encoder.encode(`window.PORTFOLIO_CONTENT = ${JSON.stringify(draft, null, 2)};\n`) });
+    files.push({ name: "code/site-content.js", bytes: encoder.encode(`window.PORTFOLIO_CONTENT = ${JSON.stringify(draft, null, 2)};\n`) });
     files.push({ name: ".nojekyll", bytes: new Uint8Array() });
     const url = URL.createObjectURL(zip(files));
     const link = document.createElement("a"); link.href = url; link.download = "portfolio-website.zip";

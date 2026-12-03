@@ -181,13 +181,6 @@
       window.parent.postMessage({ type: "portfolio-section", section: target.hash.slice(1) }, "*");
     });
   });
-  const profile = content.profile || {};
-  get("title").textContent = profile.name || "作品集";
-  get("byline").textContent = profile.eyebrow || profile.headline || "";
-  const openingNote = get("opening-note");
-  openingNote.textContent = (profile.intro || "").trim();
-  openingNote.hidden = !openingNote.textContent;
-
   function navigate(url) {
     if (embedded) window.parent.postMessage({type:"portfolio-open-project", url:url.href}, "*");
     else location.assign(url.href);

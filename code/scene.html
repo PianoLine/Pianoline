@@ -18,9 +18,9 @@
     updatePhoneLayout();
     phoneLandscape.addEventListener("change", updatePhoneLayout);
   </script>
-  <link rel="stylesheet" href="../assets/fonts/titles.css?v=pixel-table-3">
-  <link rel="stylesheet" href="prototype.css?v=pixel-ink">
-  <link rel="stylesheet" href="../assets/site-music.css?v=music-prompt">
+  <link rel="stylesheet" href="./titles.css?v=pixel-table-3">
+  <link rel="stylesheet" href="./scene/prototype.css?v=wall-engraving">
+  <link rel="stylesheet" href="./site-music.css?v=music-prompt">
 </head>
 <body>
   <header class="standalone"><a href="../index.html"><span class="brand-mark" aria-hidden="true"></span>PIANOLILNE</a><div class="site-music"></div><nav aria-label="页面导航"><a href="../index.html#about">简介</a><a href="../index.html#projects">项目</a><a href="../index.html#updates">动态</a><a href="../index.html#contact">联系</a></nav></header>
@@ -30,17 +30,7 @@
       <i class="speaker" aria-hidden="true"></i><span class="sound-state">点击开启音效</span>
     </button>
     </div>
-    <section class="stage" aria-labelledby="title">
-      <div class="opening">
-        <p class="edition"><i aria-hidden="true"></i> 个人作品集</p>
-        <div class="opening-copy">
-          <h1 id="title">作品集</h1>
-          <p class="byline" id="byline"></p>
-          <p class="opening-note" id="opening-note" hidden></p>
-        </div>
-        <a class="browse" target="_top" href="../index.html#projects">浏览项目 <span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
+    <div class="stage" aria-hidden="true"></div>
     <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
       <defs>
         <filter id="card-ink-levels" color-interpolation-filters="sRGB">
@@ -62,8 +52,8 @@
           <span class="speech" id="speech" aria-hidden="true" hidden></span>
           <span class="ghost-portrait" aria-hidden="true">
             <span class="skin-layers">
-              <span class="portrait-layer portrait-ink"><img src="art/celadon-ghost.png?v=eyelids" width="128" height="128" alt="" draggable="false"></span>
-              <span class="portrait-layer portrait-embers"><img src="art/celadon-ghost-expression.png?v=eyelids" width="128" height="128" alt="" draggable="false"></span>
+              <span class="portrait-layer portrait-ink"><img src="../assets/media/scene/celadon-ghost.png?v=eyelids" width="128" height="128" alt="" draggable="false"></span>
+              <span class="portrait-layer portrait-embers"><img src="../assets/media/scene/celadon-ghost-expression.png?v=eyelids" width="128" height="128" alt="" draggable="false"></span>
             </span>
           </span>
           <span class="hit" aria-hidden="true"></span>
@@ -99,20 +89,19 @@
     </section>
     <div id="transition" class="transition" aria-hidden="true"><div class="reveal-cover"><img id="transition-image" alt="" hidden><strong id="transition-title"></strong></div></div>
   </main>
-  <script src="../assets/schema.js?v=dream-red-book"></script>
-  <script src="../assets/playlist-files.js"></script>
-  <script src="../assets/site-content.js?v=stream-playback"></script>
-  <script src="art/book-prints.js?v=pixel-png"></script>
-  <script src="cabin-mesh.js?v=pixel-png"></script>
-  <script src="portrait-light.js?v=lit-room"></script>
-  <script src="cabin-view.js?v=pixel-png"></script>
-  <script src="ghost-idle.js?v=lit-room"></script>
-  <script src="golden-veil.js?v=mist-wisps"></script>
-  <script src="skin-mirror.js?v=lit-room"></script>
-  <script src="table-audio.js?v=duel-placement"></script>
-  <script src="../assets/music-spectrum.js?v=stream-playback"></script>
-  <script src="../assets/site-music.js?v=mobile-playhead"></script>
-  <script src="card-art.js"></script>
-  <script src="prototype.js?v=pixel-ink"></script>
+  <script src="./schema.js?v=dream-red-book"></script>
+  <script src="./playlist-files.js"></script>
+  <script src="./site-content.js?v=stream-playback"></script>
+  <script src="./scene/book-prints.js?v=pixel-png"></script>
+  <script src="./scene/cabin-mesh.js?v=larger-deck-red-wood"></script>
+  <script src="./scene/portrait-light.js?v=lit-room"></script>
+  <script src="./scene/cabin-view.js?v=larger-deck-red-wood"></script>
+  <script src="./scene/ghost-idle.js?v=lit-room"></script>
+  <script src="./scene/golden-veil.js?v=mist-wisps"></script>
+  <script src="./scene/skin-mirror.js?v=lit-room"></script>
+  <script src="./scene/table-audio.js?v=duel-placement"></script>
+  <script src="./site-music.js?v=gramophone"></script>
+  <script src="./scene/card-art.js"></script>
+  <script src="./scene/prototype.js?v=wall-engraving"></script>
 </body>
 </html>
