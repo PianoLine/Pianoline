@@ -11,6 +11,7 @@
   let draft;
   try { draft = window.normalizePortfolio(JSON.parse(localStorage.getItem(KEY) || "null") || published); }
   catch (_) { draft = window.normalizePortfolio(published); }
+  const rememberedScreenshotFiles = screenshotFileIds();
   let timer;
   const actions = document.querySelector(".editor-actions");
   const saveProjectButton = actions.querySelector('[data-action="save-project"]');
@@ -138,7 +139,26 @@
     for(const i of openPosts) root.querySelector(`details[data-post="${i}"]`)?.setAttribute("open", "");
     for(const i of openProjects) root.querySelector(`details[data-project="${i}"]`)?.setAttribute("open","");
   }
-  function save(message="草稿已保存到当前浏览器") { try { localStorage.setItem(KEY,JSON.stringify(draft)); status.textContent=message; return true; } catch (_) { status.textContent="浏览器存储空间不足，请先下载内容文件备份，并减少或压缩图片。"; return false; } }
+  function screenshotFileIds() {
+    return new Set(draft.projects.flatMap(window.portfolioProjectScreenshots)
+      .map(image => image.editorScreenshotFile).filter(Boolean));
+  }
+  function save(message="草稿已保存到当前浏览器") {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(draft));
+    } catch {
+      status.textContent = "浏览器存储空间不足，请先下载内容文件备份，并减少或压缩图片。";
+      return false;
+    }
+    const filesInDraft = screenshotFileIds();
+    for (const id of rememberedScreenshotFiles) {
+      if (filesInDraft.has(id)) continue;
+      rememberedScreenshotFiles.delete(id);
+      projectFiles.forgetScreenshotFile(id);
+    }
+    status.textContent = message;
+    return true;
+  }
   function refreshProject(index) {
     const details = root.querySelector(`details[data-project="${index}"]`);
     details.outerHTML = projectEditor(draft.projects[index],index);
@@ -216,6 +236,7 @@
     const e=event.target, path=e.dataset.path;
     if (!path) return;
     set(path,e.type==="checkbox"?e.checked:e.type==="number"?Number(e.value):e.value);
+    if (e.hasAttribute("data-screenshot-src")) delete get(path.slice(0, -4)).editorScreenshotFile;
     if (/^projects\.\d+\.sections\.\d+\.title$/.test(path)) {
       const heading = e.closest(".editor-content-section").querySelector("[data-section-name]");
       heading.textContent = e.value.trim() || heading.dataset.sectionName;
@@ -227,6 +248,18 @@
     }
     clearTimeout(timer); timer=setTimeout(()=>save("已自动保存草稿"),400); });
   root.addEventListener("click",event=>{
+    const input = event.target;
+    if (input.dataset.screenshotFile && window.showOpenFilePicker) {
+      event.preventDefault();
+      importScreenshot(input, async () => {
+        const [handle] = await window.showOpenFilePicker({
+          id: "pianoline-screenshot",
+          types: [{description: "图片", accept: {"image/*": [".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".svg", ".bmp", ".ico", ".apng", ".tif", ".tiff"]}}]
+        });
+        return {file: await handle.getFile(), handle};
+      });
+      return;
+    }
     const button=event.target.closest("button"); if(!button)return;
     if (button.dataset.trackAction) {
       const list = draft[playlistPath], i = Number(button.dataset.index);
@@ -326,41 +359,54 @@
       save(); render(openedProjects,openedPosts); return;
     }
   });
-  const screenshotReaders = new WeakMap();
+  const screenshotImports = new WeakMap();
   const pendingScreenshots = new Set();
-  function importScreenshot(input) {
-    const file = input.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      input.value = "";
-      status.textContent = "请选择图片文件。";
-      return;
-    }
+  function importScreenshot(input, chooseFile) {
     const path = input.dataset.screenshotFile, image = get(path);
     const previous = image.src;
-    const reader = new FileReader();
-    const finished = new Promise(resolve => reader.addEventListener("loadend", resolve, {once: true}));
-    pendingScreenshots.add(finished);
-    finished.then(() => pendingScreenshots.delete(finished));
-    screenshotReaders.set(image,reader);
-    reader.onload = () => {
-      if (screenshotReaders.get(image) !== reader || get(path) !== image || image.src !== previous) return;
-      image.src = reader.result;
+    const read = async () => {
+      const {file, handle} = await chooseFile();
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        input.value = "";
+        status.textContent = "请选择图片文件。";
+        return;
+      }
+      const source = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+      const fileId = handle && await projectFiles.rememberScreenshotFile(handle);
+      if (screenshotImports.get(image) !== finished || get(path) !== image || image.src !== previous) {
+        if (fileId) projectFiles.forgetScreenshotFile(fileId);
+        return;
+      }
+      if (fileId) {
+        image.editorScreenshotFile = fileId;
+        rememberedScreenshotFiles.add(fileId);
+      } else {
+        delete image.editorScreenshotFile;
+      }
+      image.src = source;
       if (!save("已添加截图")) {
         status.textContent = "这张截图超出浏览器草稿空间。请保持页面打开，点击「保存到项目」写入图片。";
       }
       refreshProject(Number(path.split(".")[1])).querySelector(`[data-path="${path}.label"]`)?.focus();
     };
-    reader.onerror = () => {
+    const finished = read().catch(error => {
+      if (error.name === "AbortError") return;
       input.value = "";
       status.textContent = "无法读取该截图，请重新选择。";
-    };
-    reader.readAsDataURL(file);
+    }).finally(() => pendingScreenshots.delete(finished));
+    screenshotImports.set(image, finished);
+    pendingScreenshots.add(finished);
   }
 
   root.addEventListener("change", event => {
     const input = event.target;
-    if (input.dataset.screenshotFile) { importScreenshot(input); return; }
+    if (input.dataset.screenshotFile) { importScreenshot(input, () => ({file: input.files?.[0]})); return; }
     if (input.hasAttribute("data-screenshot-src")) {
       const preview = input.closest("[data-screenshot-row]").querySelector(".editor-screenshot-preview");
       preview.hidden = !input.value;
@@ -436,7 +482,7 @@
     refreshPlaylist();
   });
   function downloadContent() {
-    const blob = new Blob(["window.PORTFOLIO_CONTENT = " + JSON.stringify(draft, null, 2) + ";\n"], {type:"text/javascript;charset=utf-8"});
+    const blob = new Blob(["window.PORTFOLIO_CONTENT = " + JSON.stringify(projectFiles.exportableContent(draft), null, 2) + ";\n"], {type:"text/javascript;charset=utf-8"});
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -480,7 +526,12 @@
       if (paths.size) {
         for (const project of draft.projects) {
           for (const image of window.portfolioProjectScreenshots(project)) {
-            if (paths.has(image.src)) image.src = paths.get(image.src);
+            const id = image.editorScreenshotFile;
+            const key = id || image.src;
+            if (paths.has(key)) {
+              image.src = paths.get(key);
+              delete image.editorScreenshotFile;
+            }
           }
         }
         const openProjects = [...root.querySelectorAll("details[data-project][open]")].map(details => details.dataset.project);

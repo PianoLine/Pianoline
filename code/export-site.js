@@ -35,7 +35,7 @@
     return new Blob([...local, ...central, end], { type: "application/zip" });
   }
   window.exportPortfolioWebsite = async function (draft) {
-    draft = window.normalizePortfolio(draft);
+    draft = window.portfolioProjectFiles.exportableContent(draft);
     if (location.protocol === "file:") throw new Error("请使用在线编辑页下载完整网站，本地文件无法读取其他文件");
     const paths = new Set(["index.html", "editor.html", "posts.html", "code/styles.css", "code/titles.css", "assets/fonts/fusion-pixel-12-zh-hans.woff2", "assets/fonts/LICENSE.txt", "code/main.js", "code/schema.js", "code/site.js", "code/editor.js", "code/export-site.js", "code/scene.html", "code/scene/prototype.css", "code/scene/prototype.js", "code/scene/table-audio.js", "code/scene/cabin-mesh.js", "code/scene/cabin-view.js", "code/scene/portrait-light.js", "assets/media/scene/celadon-ghost.png", "assets/media/scene/celadon-ghost-expression.png", "assets/media/scene/project-stamps.png"]);
     paths.add("projects/detail.html");
@@ -58,8 +58,17 @@
     for (const project of draft.projects || []) {
       if (!project.sharedPage) paths.add(window.portfolioProjectPath(project));
     }
+    const assetUrls = new Map();
     const addLocal = value => {
-      if (typeof value === "string" && /^assets\/media\//.test(value)) paths.add(value.split(/[?#]/)[0]);
+      if (typeof value !== "string" || !/^assets\/media\//.test(value)) return;
+      const urlPath = value.split(/[?#]/)[0];
+      let name = urlPath;
+      try {
+        const parts = urlPath.split("/").map(decodeURIComponent);
+        if (parts.every(part => part !== "." && part !== ".." && !/[\\/]/.test(part))) name = parts.join("/");
+      } catch { /* Keep paths with literal percent signs. */ }
+      paths.add(name);
+      assetUrls.set(name, urlPath);
     };
     addLocal(draft.profile?.heroImage);
     for (const project of draft.projects || []) {
@@ -70,7 +79,6 @@
     for (const post of draft.posts || []) for (const block of post.blocks || []) addLocal(block.src);
     addLocal(draft.contact?.resumeUrl);
     const musicFiles = new Map();
-    const musicUrls = new Map();
     const rootUrl = new URL("./", location.href);
     for (const track of [...(draft.playlist || []), ...(draft.brocadePlaylist || []), ...(draft.dreamPlaylist || [])]) {
       const src = track.src.trim();
@@ -83,10 +91,10 @@
       if (musicFiles.has(path)) continue;
       const file = await window.playlistFiles.get(path);
       if (file) musicFiles.set(path, file);
-      else { paths.add(path); musicUrls.set(path, url.href); }
+      else { paths.add(path); assetUrls.set(path, url.href); }
     }
     const files = await Promise.all([...paths].map(async path => {
-      const response = await fetch(musicUrls.get(path) || path);
+      const response = await fetch(assetUrls.get(path) || path);
       if (!response.ok) throw new Error(`找不到文件 ${path}；请先上传该文件或修改路径`);
       return { name: path, bytes: new Uint8Array(await response.arrayBuffer()) };
     }));
