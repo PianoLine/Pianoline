@@ -8,5 +8,8 @@
 /prototype/
 /assets/media/prototype/
 
+# Local editor checkout link.
+/.pianoline-editor
+
 # Local project notes.
 /README.md

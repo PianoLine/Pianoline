@@ -565,7 +565,7 @@
     const action=event.target.dataset.action;
     if(action==="save-project") saveToProject();
     if(action==="save") save();
-    if(action==="preview" && save("已保存草稿并打开预览")) { window.open("index.html?preview=1","_blank","noopener"); }
+    if(action==="preview" && save("已保存草稿并打开预览")) { window.open(new URL("index.html?preview=1", document.baseURI), "_blank", "noopener"); }
     if(action==="download") downloadContent();
     if(action==="website") { save("正在整理完整网站……");window.exportPortfolioWebsite(draft).then(()=>status.textContent="完整网站已下载").catch(error=>status.textContent=`导出失败：${error.message}`); }
     if(action==="reset" && window.confirm("确定还原到当前网站文件中的内容？本浏览器草稿会被覆盖。")){clearTimeout(timer);draft=window.normalizePortfolio(published);render();save("已还原到网站文件版本");}

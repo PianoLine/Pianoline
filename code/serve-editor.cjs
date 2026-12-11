@@ -28,6 +28,10 @@ const server = http.createServer(async (request, response) => {
   let file, info;
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
+    if (pathname === '/code/editor-ready.js') {
+      response.writeHead(200, {'Content-Type': types['.js'], 'Cache-Control': 'no-store'}).end('/* Pianoline editor */');
+      return;
+    }
     const root = editorPaths.has(pathname) ? editor : website;
     const servedPath = pathname.endsWith('/') ? pathname + 'index.html' : pathname;
     file = await fs.promises.realpath(path.resolve(root, '.' + servedPath));
