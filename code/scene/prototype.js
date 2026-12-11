@@ -248,7 +248,7 @@
   }
 
   async function resolveCardArt(project) {
-    const sources = [project.cover?.cardSrc, project.cover?.src, ...project.gallery.map(image => image?.src)];
+    const sources = [project.cover?.cardSrc, project.cover?.src, ...window.portfolioProjectScreenshots(project).map(image => image.src)];
     for (const source of new Set(sources.filter(Boolean))) {
       try {
         const image = new Image();

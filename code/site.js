@@ -203,8 +203,15 @@
   }
   for (const input of ["pointerdown", "click", "keydown"]) document.addEventListener(input, unlockTableAudio, true);
 
+  function screenshotsMarkup(images, note = "") {
+    const figures = (images || []).filter(image => image.src).map(image =>
+      `<figure class="gallery-figure">${imageMarkup(image,image.label || "项目截图",image.note || "")}
+        ${image.label || image.note ? `<figcaption>${escapeHtml([image.label,image.note].filter(Boolean).join(" "))}</figcaption>` : ""}</figure>`).join("");
+    return figures ? `${note ? `<p class="project-screenshot-note">${escapeHtml(note)}</p>` : ""}<div class="gallery">${figures}</div>` : "";
+  }
+
   function cardsMarkup(cards, className) {
-    return `<div class="${className}">${(cards || []).map(card => `<article class="${className === "role-grid" ? "role-card" : "text-block"}"><b>${escapeHtml(card.title)}</b><p>${escapeHtml(card.text)}</p></article>`).join("")}</div>`;
+    return `<div class="${className}">${(cards || []).map(card => `<article class="${className === "role-grid" ? "role-card" : "text-block"}"><b>${escapeHtml(card.title)}</b><p>${escapeHtml(card.text)}</p>${screenshotsMarkup(card.screenshots)}</article>`).join("")}</div>`;
   }
 
   function renderResources(resources) {
@@ -221,15 +228,21 @@
       root.innerHTML = `<main class="container"><section class="project-hero"><a class="back-link" href="../index.html${previewQuery}#top">← 返回首页</a><h1>未找到这个项目</h1></section></main>${renderFooter("../")}`;
       return;
     }
-    const gallery = (project.gallery || []).map(item => `<figure class="gallery-figure">${imageMarkup(item, item.label || "项目截图", item.note || "")}${item.note || item.label ? `<figcaption>${escapeHtml(item.label)} ${escapeHtml(item.note)}</figcaption>` : ""}</figure>`).join("");
-    const purposeSection = sectionMarkup("项目概述", project.purpose?.text, cardsMarkup(project.purpose?.cards, "text-grid"));
-    const flowBody = `<div class="flow">${(project.flow?.items || []).map((item, index) => `<article class="flow-step"><em>步骤 ${String(index + 1).padStart(2, "0")}</em><b>${escapeHtml(item.title)}</b><span>${escapeHtml(item.text)}</span></article>`).join("")}</div>`;
-    const flowSection = sectionMarkup("玩法流程", project.flow?.text, flowBody);
-    const contributionSection = sectionMarkup("原型内容", project.prototypeText, cardsMarkup(project.prototypeCards, "role-grid"));
-    const rolesSection = project.multiplayer ? sectionMarkup("职责分工", "", cardsMarkup(project.roles, "role-grid")) : "";
-    const gallerySection = sectionMarkup("截图", project.galleryText, `<div class="gallery">${gallery}</div>${videoMarkup(project.video)}`);
+    const contentSections = project.sections.map(section => {
+      if (section.visible === false) return "";
+      const title = section.title.trim() || window.portfolioProjectSectionTypes[section.type].title;
+      if (section.type === "flow") {
+        const steps = section.items.map((item,index) =>
+          `<article class="flow-step"><em>步骤 ${String(index + 1).padStart(2, "0")}</em><b>${escapeHtml(item.title)}</b><span>${escapeHtml(item.text)}</span>${screenshotsMarkup(item.screenshots)}</article>`).join("");
+        return sectionMarkup(title,section.text,`<div class="flow">${steps}</div>`);
+      }
+      return sectionMarkup(title,section.type === "roles" ? "" : section.text,
+        cardsMarkup(section.items,section.type === "purpose" ? "text-grid" : "role-grid") + screenshotsMarkup(section.screenshots,section.screenshotNote));
+    }).join("");
+    const video = videoMarkup(project.video);
+    const videoSection = video ? sectionMarkup("视频","",video) : "";
 
-    root.innerHTML = `<main class="container"><section class="project-hero"><a class="back-link" href="../index.html${previewQuery}#top">← 返回首页</a><div class="project-spread"><div class="project-summary"><div class="project-title-row reveal"><div><span class="project-kicker">${escapeHtml(project.number)}　·　制作人数：${escapeHtml(project.teamSize)}</span><h1>${escapeHtml(project.title)}</h1></div></div><p class="project-intro reveal">${escapeHtml(project.intro)}</p></div><div class="meta-grid reveal">${(project.meta || []).filter(item => !/项目状态|人数/.test(item.label)).map(item => `<div class="meta-item"><b>${escapeHtml(item.label)}</b><span>${escapeHtml(item.value)}</span></div>`).join("")}</div><div class="project-hero-media reveal">${imageMarkup(project.cover, "项目封面", "", "tall")}</div></div></section>${purposeSection}${flowSection}${contributionSection}${rolesSection}${gallerySection}</main>${renderFooter("../")}`;
+    root.innerHTML = `<main class="container"><section class="project-hero"><a class="back-link" href="../index.html${previewQuery}#top">← 返回首页</a><div class="project-spread"><div class="project-summary"><div class="project-title-row reveal"><div><span class="project-kicker">${escapeHtml(project.number)}　·　制作人数：${escapeHtml(project.teamSize)}</span><h1>${escapeHtml(project.title)}</h1></div></div><p class="project-intro reveal">${escapeHtml(project.intro)}</p></div><div class="meta-grid reveal">${(project.meta || []).filter(item => !/项目状态|人数/.test(item.label)).map(item => `<div class="meta-item"><b>${escapeHtml(item.label)}</b><span>${escapeHtml(item.value)}</span></div>`).join("")}</div><div class="project-hero-media reveal">${imageMarkup(project.cover, "项目封面", "", "tall")}</div></div></section>${contentSections}${videoSection}</main>${renderFooter("../")}`;
   }
 
   // The full-screen card art lands in the real cover slot, with its original proportions.
@@ -363,7 +376,12 @@
   }
   let routing = false;
   const initial = readAddress();
-  showRoute(initial, false);
+  if (routeType(initial)) showRoute(initial, false);
+  else {
+    // A deleted project can still have a bookmarked static page.
+    pageBase.href = initial.href;
+    renderPage();
+  }
   const resumeSkin = pageType !== "home" || document.body.dataset.tableReturn === "true" ||
     performance.getEntriesByType("navigation")[0]?.type === "back_forward";
   const musicWanted = window.setupSiteMusic({celadon:content.playlist, brocade:content.brocadePlaylist, dream:content.dreamPlaylist}, Boolean(previewQuery), siteRoot, resumeSkin);
