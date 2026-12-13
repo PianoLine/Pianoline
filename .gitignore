@@ -10,6 +10,7 @@
 
 # Local editor checkout link.
 /.pianoline-editor
+/.pianoline-editor.js
 
 # Local project notes.
 /README.md

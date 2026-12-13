@@ -25,9 +25,19 @@
           opening = false;
           clearTimeout(timeout);
           const local = document.createElement("script");
-          local.src = ".pianoline-editor/code/project-files.js";
-          local.onload = () => location.replace(".pianoline-editor/editor.html");
-          local.onerror = () => { status.textContent = "找不到本机编辑器文件，请按下方说明连接 editor 分支。"; };
+          local.src = ".pianoline-editor.js";
+          local.onload = () => {
+            const editorUrl = new URL(window.PIANOLINE_LOCAL_EDITOR);
+            editorUrl.searchParams.set("website", new URL("./", location.href).href);
+            location.replace(editorUrl.href);
+          };
+          local.onerror = () => {
+            const linked = document.createElement("script");
+            linked.src = ".pianoline-editor/code/project-files.js";
+            linked.onload = () => location.replace(".pianoline-editor/editor.html");
+            linked.onerror = () => { status.textContent = "找不到本机编辑器文件，请按下方说明连接 editor 分支。"; };
+            document.head.append(linked);
+          };
           document.head.append(local);
         }
 
