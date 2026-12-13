@@ -117,27 +117,6 @@ window.PORTFOLIO_CONTENT = {
       },
       "galleryLabel": "04 / SCREENSHOTS",
       "galleryTitle": "项目画面",
-      "galleryText": "关卡路线、项目展示与场景氛围截图。",
-      "gallery": [
-        {
-          "label": "关卡路线",
-          "note": "通过空间层级与箭头说明探索方向。",
-          "src": "assets/media/portfolio-docx/image1.png",
-          "alt": "幽都绘卷关卡路线"
-        },
-        {
-          "label": "场景氛围",
-          "note": "项目中的神话风格场景与战斗画面。",
-          "src": "assets/media/portfolio-docx/image2.png",
-          "alt": "幽都绘卷场景氛围"
-        },
-        {
-          "label": "项目展示",
-          "note": "《幽都绘卷》项目概览。",
-          "src": "assets/media/portfolio-docx/image3.png",
-          "alt": "幽都绘卷项目展示板"
-        }
-      ],
       "video": {
         "label": "演示视频",
         "note": "",
@@ -165,28 +144,48 @@ window.PORTFOLIO_CONTENT = {
           "type": "purpose",
           "title": "项目概述",
           "text": "本项目为类银河恶魔城2D横板探索游戏。玩家可以在关卡中获取描述剧情的特殊道具道具，同时通过跳跃路径与战斗逐步向前推进。",
-          "items": []
+          "items": [],
+          "screenshots": [
+            {
+              "label": "场景氛围",
+              "note": "",
+              "src": "assets/media/screenshots/screenshot-2b465f5c76b89c4534628a0a4aab58a5b63876c235c1c233381cab6f184d39bf.png",
+              "alt": "幽都绘卷场景氛围"
+            },
+            {
+              "label": "项目展示",
+              "note": "《幽都绘卷》项目概览。",
+              "src": "assets/media/portfolio-docx/image3.png",
+              "alt": "幽都绘卷项目展示板"
+            },
+            {
+              "src": "assets/media/screenshots/screenshot-1e47be77d11be0cd849def00ee1ca51fb058dc53e0b549e603132b64af3e5966.png",
+              "alt": "幽都绘卷场景氛围",
+              "label": "场景氛围",
+              "note": ""
+            }
+          ],
+          "screenshotNote": "关卡路线、项目展示与场景氛围截图。"
         },
         {
           "type": "flow",
           "title": "战斗系统核心循环",
-          "text": "战斗系统包括移动，跳跃，闪避，近战攻击与远程攻击等动作。玩家需要合理利用四种动作完成每一场战斗",
+          "text": "战斗系统包括移动，跳跃，闪避，近战攻击与远程攻击等动作。玩家需要合理利用四种动作完成每一场战斗。",
           "items": [
             {
               "title": "观察敌人动作",
-              "text": "敌人会使用各种攻击，包括移动到距离玩家一定范围内攻击，突进到玩家上攻击以及远程攻击等攻击手段。"
+              "text": "敌人会使用各种攻击，包括移动到距离玩家一定范围内攻击，突进到玩家上攻击以及远程攻击等攻击手段。",
+              "screenshots": []
             },
             {
               "title": "利用移动或闪避规避敌人攻击",
-              "text": "利用楼梯、缺口与跳跃尝试抵达后续区域。"
+              "text": "通过移动和闪避等位移动作，闪躲敌人攻击，并移动到距离合适的地方为自己创造攻击机会。",
+              "screenshots": []
             },
             {
-              "title": "遭遇敌人或获得道具",
-              "text": "获得可以释放远程攻击或者关于叙事的道具。并且通过击败敌人或尝试绕过敌人继续游戏。"
-            },
-            {
-              "title": "持续推进",
-              "text": "通过空间引导与节奏调整，逐步到达关卡终点。"
+              "title": "攻击敌人",
+              "text": "利用远程手段（消耗资源）或近战手段，抓住破绽攻击敌人。",
+              "screenshots": []
             }
           ]
         },
@@ -197,19 +196,18 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "主角状态机",
-              "text": "完成近战、远程攻击、闪避和跳劈等动作状态。"
+              "text": "玩家角色可以完成近战、远程攻击、闪避和跳劈等动作状态。",
+              "screenshots": []
             },
             {
               "title": "敌人与 AI",
-              "text": "制作 5 种敌人与 1 个 BOSS；部分敌人使用基于距离判断的行为树。"
-            },
-            {
-              "title": "节奏调整",
-              "text": "调节敌人移动速度与攻击位移，使玩家需要躲避但不会被无限追赶。"
+              "text": "制作 5 种行为各异的敌人与 1 个 BOSS，敌人AI根据玩家距离可以使用不同的招式。",
+              "screenshots": []
             },
             {
               "title": "场景表现",
-              "text": "制作场景 Shader，并通过上下层视野、栏杆与缺口组织探索引导。"
+              "text": "制作场景 Shader，植物 Shader , 并通过上下层视野、栏杆与缺口组织探索引导。",
+              "screenshots": []
             }
           ]
         },
@@ -286,21 +284,6 @@ window.PORTFOLIO_CONTENT = {
       },
       "galleryLabel": "04 / SCREENSHOTS",
       "galleryTitle": "流程与项目展示",
-      "galleryText": "锻刀步骤说明与项目展示板。",
-      "gallery": [
-        {
-          "label": "锻刀流程",
-          "note": "图纸、加热、锻打、打磨与组装的流程说明。",
-          "src": "assets/media/portfolio-docx/image4.png",
-          "alt": "锻刀模拟器流程图"
-        },
-        {
-          "label": "项目展示",
-          "note": "《锻刀模拟器》项目概览。",
-          "src": "assets/media/portfolio-docx/image5.png",
-          "alt": "锻刀模拟器项目展示板"
-        }
-      ],
       "video": {
         "label": "演示视频",
         "note": "",
@@ -337,7 +320,22 @@ window.PORTFOLIO_CONTENT = {
               "title": "状态反馈",
               "text": "钢材热度会随时间下降，并以颜色和亮度提示；只有在热状态下才能进行锻造。"
             }
-          ]
+          ],
+          "screenshots": [
+            {
+              "label": "锻刀流程",
+              "note": "图纸、加热、锻打、打磨与组装的流程说明。",
+              "src": "assets/media/portfolio-docx/image4.png",
+              "alt": "锻刀模拟器流程图"
+            },
+            {
+              "label": "项目展示",
+              "note": "《锻刀模拟器》项目概览。",
+              "src": "assets/media/portfolio-docx/image5.png",
+              "alt": "锻刀模拟器项目展示板"
+            }
+          ],
+          "screenshotNote": "锻刀步骤说明与项目展示板。"
         },
         {
           "type": "flow",
@@ -346,19 +344,23 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "选择图纸",
-              "text": "选取想要锻造的刀型图纸，并放置到图纸台上。"
+              "text": "选取想要锻造的刀型图纸，并放置到图纸台上。",
+              "screenshots": []
             },
             {
               "title": "加热钢材",
-              "text": "将钢材放入炉中加热，观察热度的颜色与亮度反馈。"
+              "text": "将钢材放入炉中加热，观察热度的颜色与亮度反馈。",
+              "screenshots": []
             },
             {
               "title": "锻打与打磨",
-              "text": "在铁砧上敲打成型，再进行打磨。"
+              "text": "在铁砧上敲打成型，再进行打磨。",
+              "screenshots": []
             },
             {
               "title": "组装与试刀",
-              "text": "自由组装不同刀柄，并使用射线检测劈砍方向来测试木材。"
+              "text": "自由组装不同刀柄，并使用射线检测劈砍方向来测试木材。",
+              "screenshots": []
             }
           ]
         },
@@ -369,19 +371,23 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "图纸与材料",
-              "text": "通过选择不同的图纸，可以实现刀型的选择。选择不同的钢材将会决定最终刀刃的外观。"
+              "text": "通过选择不同的图纸，可以实现刀型的选择。选择不同的钢材将会决定最终刀刃的外观。",
+              "screenshots": []
             },
             {
               "title": "热度机制",
-              "text": "钢材热度随时间降低，并通过颜色与亮度提供状态提示。"
+              "text": "钢材热度随时间降低，并通过颜色与亮度提供状态提示。",
+              "screenshots": []
             },
             {
               "title": "锻打与打磨",
-              "text": "钢材热态下才可锻造，后续可进入打磨流程。"
+              "text": "钢材热态下才可锻造，后续可进入打磨流程。",
+              "screenshots": []
             },
             {
               "title": "刀柄与试刀",
-              "text": "可自由组装不同刀柄，并通过射线检测完成劈砍试刀。"
+              "text": "可自由组装不同刀柄，并通过射线检测完成劈砍试刀。",
+              "screenshots": []
             }
           ]
         }
@@ -442,21 +448,6 @@ window.PORTFOLIO_CONTENT = {
       },
       "galleryLabel": "04 / SCREENSHOTS",
       "galleryTitle": "战斗画面",
-      "galleryText": "卡牌战斗与 UI 画面截图。",
-      "gallery": [
-        {
-          "label": "战斗界面",
-          "note": "项目中的卡牌战斗画面。",
-          "src": "assets/media/portfolio-docx/image6.jpeg",
-          "alt": "黄河清扫员战斗界面"
-        },
-        {
-          "label": "卡牌选择",
-          "note": "项目中的手牌与战斗 UI。",
-          "src": "assets/media/portfolio-docx/image7.png",
-          "alt": "黄河清扫员卡牌界面"
-        }
-      ],
       "video": {
         "label": "演示视频",
         "note": "",
@@ -493,7 +484,22 @@ window.PORTFOLIO_CONTENT = {
               "title": "数据配置",
               "text": "卡牌支持模块化与表格化配置，便于创建数值不同的卡牌。"
             }
-          ]
+          ],
+          "screenshots": [
+            {
+              "label": "战斗界面",
+              "note": "项目中的卡牌战斗画面。",
+              "src": "assets/media/portfolio-docx/image6.jpeg",
+              "alt": "黄河清扫员战斗界面"
+            },
+            {
+              "label": "卡牌选择",
+              "note": "项目中的手牌与战斗 UI。",
+              "src": "assets/media/portfolio-docx/image7.png",
+              "alt": "黄河清扫员卡牌界面"
+            }
+          ],
+          "screenshotNote": "卡牌战斗与 UI 画面截图。"
         },
         {
           "type": "flow",
@@ -502,19 +508,23 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "进入战斗",
-              "text": "玩家进入卡牌战斗场景。"
+              "text": "玩家进入卡牌战斗场景。",
+              "screenshots": []
             },
             {
               "title": "选择卡牌",
-              "text": "在玩家的回合，玩家依据手牌信息与敌我双方的数值进行行动。"
+              "text": "在玩家的回合，玩家依据手牌信息与敌我双方的数值进行行动。",
+              "screenshots": []
             },
             {
               "title": "回合结束",
-              "text": "完成敌我双方的伤害与状态反馈。"
+              "text": "完成敌我双方的伤害与状态反馈。",
+              "screenshots": []
             },
             {
               "title": "战斗结束",
-              "text": "战斗结束后会获得新的卡牌。"
+              "text": "战斗结束后会获得新的卡牌。",
+              "screenshots": []
             }
           ]
         },
@@ -525,15 +535,18 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "战斗框架",
-              "text": "具备完整的类《杀戮尖塔》卡牌战斗流程。"
+              "text": "具备完整的类《杀戮尖塔》卡牌战斗流程。",
+              "screenshots": []
             },
             {
               "title": "模块化与表格化配置卡牌",
-              "text": "卡牌可按模块化方式组织，便于扩展。可通过表格创建不同数值的卡牌。"
+              "text": "卡牌可按模块化方式组织，便于扩展。可通过表格创建不同数值的卡牌。",
+              "screenshots": []
             },
             {
               "title": "敌人表格化配置",
-              "text": "可通过表格创建不同关卡的不同敌人配置。"
+              "text": "可通过表格创建不同关卡的不同敌人配置。",
+              "screenshots": []
             }
           ]
         }
@@ -594,15 +607,6 @@ window.PORTFOLIO_CONTENT = {
       },
       "galleryLabel": "04 / SCREENSHOTS",
       "galleryTitle": "原型截图",
-      "galleryText": "书架机关与空间路径截图。",
-      "gallery": [
-        {
-          "label": "书架机关",
-          "note": "当前原型中的可旋转书架。",
-          "src": "assets/media/portfolio-docx/image8.jpeg",
-          "alt": "贪婪幽灵书架机关"
-        }
-      ],
       "video": {
         "label": "演示视频",
         "note": "",
@@ -630,7 +634,16 @@ window.PORTFOLIO_CONTENT = {
           "type": "purpose",
           "title": "项目概述",
           "text": "项目以书架旋转改变通路为核心机制，要求玩家在操作前预判多个书架同时旋转后对移动路径的影响。",
-          "items": []
+          "items": [],
+          "screenshots": [
+            {
+              "label": "书架机关",
+              "note": "当前原型中的可旋转书架。",
+              "src": "assets/media/portfolio-docx/image8.jpeg",
+              "alt": "贪婪幽灵书架机关"
+            }
+          ],
+          "screenshotNote": "书架机关与空间路径截图。"
         },
         {
           "type": "flow",
@@ -639,19 +652,23 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "观察布局",
-              "text": "确认当前书架位置与可通行路径。"
+              "text": "确认当前书架位置与可通行路径。",
+              "screenshots": []
             },
             {
               "title": "预判变化",
-              "text": "思考同步旋转后哪些道路会被打开或阻断。"
+              "text": "思考同步旋转后哪些道路会被打开或阻断。",
+              "screenshots": []
             },
             {
               "title": "执行旋转",
-              "text": "触发书架旋转操作。"
+              "text": "触发书架旋转操作。",
+              "screenshots": []
             },
             {
               "title": "继续探索",
-              "text": "依据新的通路状态向下一处推进。"
+              "text": "依据新的通路状态向下一处推进。",
+              "screenshots": []
             }
           ]
         },
@@ -718,21 +735,6 @@ window.PORTFOLIO_CONTENT = {
       },
       "galleryLabel": "04 / SCREENSHOTS",
       "galleryTitle": "原型截图",
-      "galleryText": "不同楼层和区域判定状态。",
-      "gallery": [
-        {
-          "label": "楼层 0",
-          "note": "初始楼层中的电梯与判定区域。",
-          "src": "assets/media/portfolio-docx/image9.png",
-          "alt": "无限电梯初始画面"
-        },
-        {
-          "label": "楼层 1",
-          "note": "下一楼层中的即时反应挑战。",
-          "src": "assets/media/portfolio-docx/image10.png",
-          "alt": "无限电梯楼层挑战"
-        }
-      ],
       "video": {
         "label": "演示视频",
         "note": "暂无公开视频链接。",
@@ -769,7 +771,22 @@ window.PORTFOLIO_CONTENT = {
               "title": "风险与恢复",
               "text": "红色区域或超时直接失败；黄色扣血；蓝色可恢复生命值。"
             }
-          ]
+          ],
+          "screenshots": [
+            {
+              "label": "楼层 0",
+              "note": "初始楼层中的电梯与判定区域。",
+              "src": "assets/media/portfolio-docx/image9.png",
+              "alt": "无限电梯初始画面"
+            },
+            {
+              "label": "楼层 1",
+              "note": "下一楼层中的即时反应挑战。",
+              "src": "assets/media/portfolio-docx/image10.png",
+              "alt": "无限电梯楼层挑战"
+            }
+          ],
+          "screenshotNote": "不同楼层和区域判定状态。"
         },
         {
           "type": "flow",
@@ -778,19 +795,23 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "进入楼层",
-              "text": "电梯下降至新楼层，出现新的挑战。"
+              "text": "电梯下降至新楼层，出现新的挑战。",
+              "screenshots": []
             },
             {
               "title": "观察区域",
-              "text": "识别绿色、黄色、红色或特殊蓝色区域。"
+              "text": "识别绿色、黄色、红色或特殊蓝色区域。",
+              "screenshots": []
             },
             {
               "title": "把握时机",
-              "text": "在时间内控制指针停下。"
+              "text": "在时间内控制指针停下。",
+              "screenshots": []
             },
             {
               "title": "结算状态",
-              "text": "根据停留区域更新生命值、分数与楼层进度。"
+              "text": "根据停留区域更新生命值、分数与楼层进度。",
+              "screenshots": []
             }
           ]
         },
@@ -801,15 +822,18 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "区域逻辑",
-              "text": "绿色成功、红色或超时失败、黄色损失生命、蓝色恢复生命。"
+              "text": "绿色成功、红色或超时失败、黄色损失生命、蓝色恢复生命。",
+              "screenshots": []
             },
             {
               "title": "进度反馈",
-              "text": "成功后增加楼层数与总分数。"
+              "text": "成功后增加楼层数与总分数。",
+              "screenshots": []
             },
             {
               "title": "随机因素",
-              "text": "区域按规则随机分布，比如可能不存在黄色区域或出现蓝色区域。指针也会有用不同的移动速度。"
+              "text": "区域按规则随机分布，比如可能不存在黄色区域或出现蓝色区域。指针也会有用不同的移动速度。",
+              "screenshots": []
             }
           ]
         }
@@ -870,33 +894,6 @@ window.PORTFOLIO_CONTENT = {
       },
       "galleryLabel": "04 / SCREENSHOTS",
       "galleryTitle": "原型截图",
-      "galleryText": "文字线索、房间布局与文物匹配画面。",
-      "gallery": [
-        {
-          "label": "文字线索",
-          "note": "任务说明与文物描述界面。",
-          "src": "assets/media/portfolio-docx/image11.png",
-          "alt": "心灵博物馆文字线索"
-        },
-        {
-          "label": "随机房间",
-          "note": "随机生成的房间与路线。",
-          "src": "assets/media/portfolio-docx/image12.png",
-          "alt": "心灵博物馆随机房间"
-        },
-        {
-          "label": "文物匹配",
-          "note": "文物与目标位置的交互画面。",
-          "src": "assets/media/portfolio-docx/image13.png",
-          "alt": "心灵博物馆文物匹配"
-        },
-        {
-          "label": "空间探索",
-          "note": "项目中的随机空间场景。",
-          "src": "assets/media/portfolio-docx/image14.png",
-          "alt": "心灵博物馆空间探索"
-        }
-      ],
       "video": {
         "label": "演示视频",
         "note": "暂无公开视频链接。",
@@ -933,7 +930,34 @@ window.PORTFOLIO_CONTENT = {
               "title": "信息匹配",
               "text": "文物本身没有名称，玩家需依据描述中的名称与特征进行判断。"
             }
-          ]
+          ],
+          "screenshots": [
+            {
+              "label": "文字线索",
+              "note": "任务说明与文物描述界面。",
+              "src": "assets/media/portfolio-docx/image11.png",
+              "alt": "心灵博物馆文字线索"
+            },
+            {
+              "label": "随机房间",
+              "note": "随机生成的房间与路线。",
+              "src": "assets/media/portfolio-docx/image12.png",
+              "alt": "心灵博物馆随机房间"
+            },
+            {
+              "label": "文物匹配",
+              "note": "文物与目标位置的交互画面。",
+              "src": "assets/media/portfolio-docx/image13.png",
+              "alt": "心灵博物馆文物匹配"
+            },
+            {
+              "label": "空间探索",
+              "note": "项目中的随机空间场景。",
+              "src": "assets/media/portfolio-docx/image14.png",
+              "alt": "心灵博物馆空间探索"
+            }
+          ],
+          "screenshotNote": "文字线索、房间布局与文物匹配画面。"
         },
         {
           "type": "flow",
@@ -942,15 +966,18 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "进入房间",
-              "text": "在随机生成的地图与房间中开始探索。"
+              "text": "在随机生成的地图与房间中开始探索。",
+              "screenshots": []
             },
             {
               "title": "寻找文物与文物描述",
-              "text": "发现没有名称标注的文物以及文物描述。"
+              "text": "发现没有名称标注的文物以及文物描述。",
+              "screenshots": []
             },
             {
               "title": "放置展台",
-              "text": "根据文物的描述，将指定文物放置到正确的展台。"
+              "text": "根据文物的描述，将指定文物放置到正确的展台。",
+              "screenshots": []
             }
           ]
         },
@@ -961,19 +988,23 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "表格化配置随机生成地图",
-              "text": "探索随机生成地图的制作流程。每一关中地图会根据表格中记述的房间类型与数量，在一定范围内生成随机地图。"
+              "text": "探索随机生成地图的制作流程。每一关中地图会根据表格中记述的房间类型与数量，在一定范围内生成随机地图。",
+              "screenshots": []
             },
             {
               "title": "表格化配置生成随机房间",
-              "text": "探索不同房间的随机生成方式。每个房间会根据当前关卡的表格生成不同的布局。"
+              "text": "探索不同房间的随机生成方式。每个房间会根据当前关卡的表格生成不同的布局。",
+              "screenshots": []
             },
             {
               "title": "文物分布",
-              "text": "根据该关卡的需要，在空间中的对应随机位置生成文物以及对应的描述信息。"
+              "text": "根据该关卡的需要，在空间中的对应随机位置生成文物以及对应的描述信息。",
+              "screenshots": []
             },
             {
               "title": "展台匹配",
-              "text": "实现将指定文物放置到指定展台的核心目标。"
+              "text": "实现将指定文物放置到指定展台的核心目标。",
+              "screenshots": []
             }
           ]
         }
@@ -1034,27 +1065,6 @@ window.PORTFOLIO_CONTENT = {
       },
       "galleryLabel": "04 / SCREENSHOTS",
       "galleryTitle": "系统与战斗画面",
-      "galleryText": "战斗场景、技能选择与棋盘消除画面。",
-      "gallery": [
-        {
-          "label": "战斗场景",
-          "note": "项目中的角色与战斗环境。",
-          "src": "assets/media/portfolio-docx/image15.jpeg",
-          "alt": "So we set off 战斗场景"
-        },
-        {
-          "label": "技能选择",
-          "note": "技能与元素资源相关的 UI。",
-          "src": "assets/media/portfolio-docx/image16.jpeg",
-          "alt": "So we set off 技能选择"
-        },
-        {
-          "label": "三消战斗",
-          "note": "棋盘消除与回合制战斗界面。",
-          "src": "assets/media/portfolio-docx/image17.jpeg",
-          "alt": "So we set off 三消战斗"
-        }
-      ],
       "video": {
         "label": "演示视频",
         "note": "暂无公开视频链接。",
@@ -1091,7 +1101,28 @@ window.PORTFOLIO_CONTENT = {
               "title": "资源技能",
               "text": "被消除的元素会积累为资源，用于释放消耗指定元素的技能。"
             }
-          ]
+          ],
+          "screenshots": [
+            {
+              "label": "战斗场景",
+              "note": "项目中的角色与战斗环境。",
+              "src": "assets/media/portfolio-docx/image15.jpeg",
+              "alt": "So we set off 战斗场景"
+            },
+            {
+              "label": "技能选择",
+              "note": "技能与元素资源相关的 UI。",
+              "src": "assets/media/portfolio-docx/image16.jpeg",
+              "alt": "So we set off 技能选择"
+            },
+            {
+              "label": "三消战斗",
+              "note": "棋盘消除与回合制战斗界面。",
+              "src": "assets/media/portfolio-docx/image17.jpeg",
+              "alt": "So we set off 三消战斗"
+            }
+          ],
+          "screenshotNote": "战斗场景、技能选择与棋盘消除画面。"
         },
         {
           "type": "flow",
@@ -1100,23 +1131,28 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "选择节点",
-              "text": "在类似《杀戮尖塔》的路径地图中进入战斗节点。"
+              "text": "在类似《杀戮尖塔》的路径地图中进入战斗节点。",
+              "screenshots": []
             },
             {
               "title": "消除元素",
-              "text": "在指定步数内完成三消操作。"
+              "text": "在指定步数内完成三消操作。",
+              "screenshots": []
             },
             {
               "title": "结算效果",
-              "text": "根据元素触发伤害、范围伤害、恢复、治疗或冻结并获得对应的元素资源。"
+              "text": "根据元素触发伤害、范围伤害、恢复、治疗或冻结并获得对应的元素资源。",
+              "screenshots": []
             },
             {
               "title": "释放技能",
-              "text": "消耗积累的指定元素资源，使用已获得的技能。"
+              "text": "消耗积累的指定元素资源，使用已获得的技能。",
+              "screenshots": []
             },
             {
               "title": "结束回合",
-              "text": "玩家在耗尽所有可行动步数后将无法完成三消玩法，此时可以结束回合，进入敌方回合，敌人行动后再进入自己的回合。"
+              "text": "玩家在耗尽所有可行动步数后将无法完成三消玩法，此时可以结束回合，进入敌方回合，敌人行动后再进入自己的回合。",
+              "screenshots": []
             }
           ]
         },
@@ -1127,19 +1163,23 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "三消结算",
-              "text": "消除元素会带来攻击、范围攻击、恢复、治疗和冻结等效果。"
+              "text": "消除元素会带来攻击、范围攻击、恢复、治疗和冻结等效果。",
+              "screenshots": []
             },
             {
               "title": "资源机制",
-              "text": "元素数量可作为资源积累，支持消耗指定元素释放技能。"
+              "text": "元素数量可作为资源积累，支持消耗指定元素释放技能。",
+              "screenshots": []
             },
             {
               "title": "技能配置",
-              "text": "技能可模块化、表格化配置，便于修改或增加新类型。"
+              "text": "技能可模块化、表格化配置，便于修改或增加新类型。",
+              "screenshots": []
             },
             {
               "title": "敌人配置",
-              "text": "敌人同样采用模块化与表格化配置结构。"
+              "text": "敌人同样采用模块化与表格化配置结构。",
+              "screenshots": []
             }
           ]
         },

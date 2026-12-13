@@ -265,25 +265,33 @@ body[data-card-style="clean"] .project-card-image { aspect-ratio: 3.2; }
 .project-section + .project-section { border-top: 1px solid var(--line); }
 .section-label { color: var(--ink-teal); font-size: .78rem; font-weight: 700; letter-spacing: .13em; }
 .project-section h2 { margin: 0 0 16px; font-size: clamp(24px, 3vw, 36px); font-size: round(nearest, clamp(24px, 3vw, 36px), 12px); line-height: 1.25; letter-spacing: .04em; }
-.project-section > p { max-width: 760px; color: var(--muted); }
+.project-section > p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 
-.text-grid, .role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+.text-grid, .role-grid, .flow, .gallery { display: grid; gap: 12px; margin-top: 24px; }
+.text-grid, .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.text-block, .role-card, .flow-step { min-width: 0; overflow-wrap: anywhere; }
 .text-block, .role-card { padding: 20px; border: 1px solid var(--line); border-top: 2px solid var(--ink-teal); border-radius: var(--radius-md); background: var(--surface); }
 .text-block b, .role-card b { display: block; margin-bottom: 8px; color: var(--text); }
-.text-block p, .role-card p { margin-bottom: 0; color: var(--muted); font-size: .94rem; }
+.text-block p, .role-card p { margin: 0; color: var(--muted); font-size: .94rem; }
 
-.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
+.flow { grid-template-columns: repeat(var(--flow-columns, 4), minmax(0, 1fr)); }
 .flow-step { position: relative; min-height: 145px; padding: 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); }
-.flow-step:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; z-index: 2; color: var(--ink-accent); transform: translateY(-50%); }
+.flow-step:not(:last-child)::after { content: "→"; position: absolute; left: calc(100% + 7px); top: 50%; z-index: 2; color: var(--ink-accent); transform: translate(-50%, -50%); }
+.flow-step:nth-child(4n)::after { display: none; }
 .flow-step em { display: block; color: var(--ink-accent); font-style: normal; font-size: .76rem; font-weight: 700; letter-spacing: .1em; }
 .flow-step b { display: block; margin-top: 12px; font-size: 1.05rem; }
-.flow-step span { display: block; margin-top: 6px; color: var(--muted); font-size: .86rem; }
+.flow-step p { margin: 6px 0 0; color: var(--muted); font-size: .86rem; }
+@supports (grid-template-rows: subgrid) {
+  .text-block, .role-card, .flow-step { display: grid; grid-template-rows: subgrid; align-items: start; row-gap: 0; }
+  .text-block, .role-card { grid-row: span 2; }
+  .flow-step { grid-row: span 3; }
+}
 
-.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .gallery .media-placeholder { min-height: 190px; }
 .gallery-figure { margin: 0; min-width: 0; }
-.project-screenshot-note { margin-top: 20px; color: var(--muted); }
-.flow-step .gallery, .role-card .gallery { grid-template-columns: 1fr; margin-top: 12px; }
+.project-section > .project-screenshot-note { margin-top: 24px; }
+.flow-step .gallery, .role-card .gallery, .text-block .gallery { grid-template-columns: 1fr; margin-top: 12px; }
 .gallery-figure figcaption { padding: 8px 2px 0; color: var(--muted); font-size: .85rem; }
 
 .quote-placeholder { padding: 24px; border-left: 3px solid var(--accent); background: var(--surface); color: var(--text); }
@@ -313,8 +321,8 @@ body[data-card-style="clean"] .project-card-image { aspect-ratio: 3.2; }
   .template-list { grid-template-columns: 1fr; }
   .project-title-row { display: block; }
   .meta-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .flow { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .flow-step:nth-child(2)::after { display: none; }
+  .flow { grid-template-columns: repeat(min(2, var(--flow-columns, 4)), minmax(0, 1fr)); }
+  .flow-step:nth-child(2n)::after { display: none; }
 }
 
 @media (max-width: 520px) {

@@ -206,7 +206,8 @@
   }
 
   function cardsMarkup(cards, className) {
-    return `<div class="${className}">${(cards || []).map(card => `<article class="${className === "role-grid" ? "role-card" : "text-block"}"><b>${escapeHtml(card.title)}</b><p>${escapeHtml(card.text)}</p>${screenshotsMarkup(card.screenshots)}</article>`).join("")}</div>`;
+    if (!cards?.length) return "";
+    return `<div class="${className}">${cards.map(card => `<article class="${className === "role-grid" ? "role-card" : "text-block"}"><b>${escapeHtml(card.title)}</b><div><p>${escapeHtml(card.text)}</p>${screenshotsMarkup(card.screenshots)}</div></article>`).join("")}</div>`;
   }
 
   function renderResources(resources) {
@@ -228,8 +229,8 @@
       const title = section.title.trim() || window.portfolioProjectSectionTypes[section.type].title;
       if (section.type === "flow") {
         const steps = section.items.map((item,index) =>
-          `<article class="flow-step"><em>步骤 ${String(index + 1).padStart(2, "0")}</em><b>${escapeHtml(item.title)}</b><span>${escapeHtml(item.text)}</span>${screenshotsMarkup(item.screenshots)}</article>`).join("");
-        return sectionMarkup(title,section.text,`<div class="flow">${steps}</div>`);
+          `<article class="flow-step"><em>步骤 ${String(index + 1).padStart(2, "0")}</em><b>${escapeHtml(item.title)}</b><div><p>${escapeHtml(item.text)}</p>${screenshotsMarkup(item.screenshots)}</div></article>`).join("");
+        return sectionMarkup(title,section.text,steps ? `<div class="flow" style="--flow-columns:${Math.min(4, section.items.length)}">${steps}</div>` : "");
       }
       return sectionMarkup(title,section.type === "roles" ? "" : section.text,
         cardsMarkup(section.items,section.type === "purpose" ? "text-grid" : "role-grid") + screenshotsMarkup(section.screenshots,section.screenshotNote));
