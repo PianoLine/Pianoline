@@ -7,10 +7,18 @@
     <title>作品集编辑器</title>
     <script>
       const editorAssets = new URL("./", location.href);
-      const linkedEditor = location.protocol === "file:" && editorAssets.pathname.endsWith("/.pianoline-editor/");
-      if (linkedEditor) {
+      const website = new URLSearchParams(location.search).get("website");
+      let websiteRoot;
+      if (location.protocol === "file:") {
+        if (website?.startsWith("file:") && URL.canParse(website)) {
+          websiteRoot = new URL(website);
+        } else if (editorAssets.pathname.endsWith("/.pianoline-editor/")) {
+          websiteRoot = new URL("../", editorAssets);
+        }
+      }
+      if (websiteRoot) {
         const websiteBase = document.createElement("base");
-        websiteBase.href = new URL("../", editorAssets);
+        websiteBase.href = websiteRoot.href;
         document.head.append(websiteBase);
       }
     </script>
@@ -62,7 +70,7 @@
     <script src="code/schema.js?v=project-screenshots"></script>
     <script src="code/playlist-files.js"></script>
     <script>
-      if (linkedEditor) {
+      if (websiteRoot) {
         for (const link of document.querySelectorAll('.editor-jump a[href^="#"]')) {
           link.href = new URL(link.getAttribute("href"), location.href);
         }
