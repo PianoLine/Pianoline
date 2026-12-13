@@ -193,8 +193,8 @@
     await image.decode();
     const canvas = document.createElement("canvas");
     // Keep the source aspect ratio so both layers share the same crop at any card size.
-    const scale = nativePixels ? 1 : Math.min(1, 76 / Math.min(image.naturalWidth, image.naturalHeight),
-      320 / Math.max(image.naturalWidth, image.naturalHeight));
+    const scale = nativePixels ? 1 : Math.min(1, 64 / Math.min(image.naturalWidth, image.naturalHeight),
+      192 / Math.max(image.naturalWidth, image.naturalHeight));
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
     const ctx = canvas.getContext("2d");
@@ -208,7 +208,7 @@
     } catch (error) {
       if (error.name !== "SecurityError") throw error;
       // A local or external image may be drawable without allowing pixel reads.
-      // Stamp the dither on its native grid, then quantize at display time.
+      // Dither the reduced bitmap, then quantize at display time.
       const tile = document.createElement("canvas");
       tile.width = tile.height = 4;
       const dots = tile.getContext("2d");
@@ -248,7 +248,7 @@
   }
 
   async function resolveCardArt(project) {
-    const sources = [project.cover?.cardSrc, project.cover?.src, ...window.portfolioProjectScreenshots(project).map(image => image.src)];
+    const sources = [project.cover?.src, project.cover?.cardSrc, ...window.portfolioProjectScreenshots(project).map(image => image.src)];
     for (const source of new Set(sources.filter(Boolean))) {
       try {
         const image = new Image();
