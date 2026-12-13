@@ -55,7 +55,7 @@ window.setupSiteMusic = function (playlists, preview, siteRoot, resumeSkin) {
 
   function createPlayer(previous) {
     const player = document.createElement("audio");
-    player.preload = "metadata";
+    player.preload = "none";
     player.volume = 0;
     if (previous) previous.before(player);
     else panel.append(player);
@@ -94,7 +94,7 @@ window.setupSiteMusic = function (playlists, preview, siteRoot, resumeSkin) {
     const known = Number.isFinite(duration) && duration > 0;
     slider.disabled = !known;
     slider.max = known ? String(duration) : "0";
-    const time = dragging ? Number(slider.value) : audio.currentTime || 0;
+    const time = dragging ? Number(slider.value) : pendingSeek ?? audio.currentTime;
     if (!dragging) slider.value = String(time);
     const elapsed = format(known ? Math.min(time, duration) : time);
     clock.textContent = elapsed + " / " + (known ? format(duration) : "--:--");
@@ -181,6 +181,7 @@ window.setupSiteMusic = function (playlists, preview, siteRoot, resumeSkin) {
     try {
       if (sourceReady) await sourceReady;
       if (token !== playId) return;
+      audio.preload = "auto";
       try {
         await audio.play();
       } catch (error) {
@@ -246,7 +247,7 @@ window.setupSiteMusic = function (playlists, preview, siteRoot, resumeSkin) {
     function setSource(file) {
       if (token !== trackId) return;
       objectUrl = file ? URL.createObjectURL(file) : "";
-      audio.preload = wanted || pendingSeek !== null ? "auto" : "metadata";
+      audio.preload = wanted ? "auto" : "none";
       audio.src = objectUrl || new URL(path, siteRoot).href;
     }
     sourceReady = preview ? window.playlistFiles.get(path).then(setSource) : null;

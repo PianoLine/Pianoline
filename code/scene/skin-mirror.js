@@ -47,7 +47,6 @@
     }
     encounter.dataset.skin = skin;
     character.dispatchEvent(new Event("skin-changed"));
-    character.title = name;
     character.setAttribute("aria-label", "和" + name + "聊天，或把作品卡拖给她");
   }
   async function reflect(state) {

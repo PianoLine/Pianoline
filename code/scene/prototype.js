@@ -249,7 +249,8 @@
 
   async function resolveCardArt(project) {
     const sources = [project.cover?.src, ...window.portfolioProjectScreenshots(project).map(image => image.src)];
-    for (const source of new Set(sources.filter(Boolean))) {
+    const files = sources.filter(Boolean).flatMap(source => [window.portfolioImageSource(source, "card"), source]);
+    for (const source of new Set(files)) {
       try {
         const image = new Image();
         image.src = new URL(source, homeUrl).href;

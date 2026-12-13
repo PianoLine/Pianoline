@@ -66,6 +66,91 @@ const duplicateScreenshots = new Map([
 ]);
 const retiredCardImages = new Set(["forging-simulator.webp", "greedy-ghost.webp", "infinite-elevator.webp", "mind-museum.webp", "scroll-of-phantom-city.webp", "so-we-set-off.webp", "yellow-river-cleaner.webp"]);
 
+const projectImageFolder = "assets/media/projects/images/";
+const webImages = {
+  "image3.png": {
+    "view": "view-cf9803bd84a913490993.webp"
+  },
+  "cover-2b465f5c76b89c4534628a0a4aab58a5b63876c235c1c233381cab6f184d39bf.png": {
+    "view": "view-2b465f5c76b89c453462.webp",
+    "card": "card-2b465f5c76b89c453462.webp"
+  },
+  "花海_仅调色.png": {
+    "view": "view-2b465f5c76b89c453462.webp"
+  },
+  "夜林_仅调色.png": {
+    "view": "view-1e47be77d11be0cd849d.webp"
+  },
+  "screenshot-cf9803bd84a91349099339765a412f819b502f4c79e5780818f69c277f49b724.png": {
+    "view": "view-cf9803bd84a913490993.webp"
+  },
+  "screenshot-6c290ed635510befe023d55c97d5c245a7f24c5b8c5ce2c5ffcf1c4f87fd813a.png": {
+    "view": "view-6c290ed635510befe023.webp"
+  },
+  "screenshot-c3bb1ed4c61cfd62c17e645c88ccf088567ddbfe6a8c812b1443a006e539405b.png": {
+    "view": "view-c3bb1ed4c61cfd62c17e.webp"
+  },
+  "image5.png": {
+    "view": "view-7e64a7c7907557eba01d.webp",
+    "card": "card-7e64a7c7907557eba01d.webp"
+  },
+  "image4.png": {
+    "view": "view-4760fe7f6cc19c3dc720.webp"
+  },
+  "image6.jpeg": {
+    "view": "view-769f95d129b1c0955790.webp",
+    "card": "card-769f95d129b1c0955790.webp"
+  },
+  "image7.png": {
+    "view": "view-f94e8dae48a2a389c3a4.webp"
+  },
+  "image8.jpeg": {
+    "view": "view-9870dd56e500277d2c25.webp",
+    "card": "card-9870dd56e500277d2c25.webp"
+  },
+  "image9.png": {
+    "view": "view-e9af12bccceacbebcc13.webp",
+    "card": "card-e9af12bccceacbebcc13.webp"
+  },
+  "image10.png": {
+    "view": "view-36cd020af4772013501e.webp"
+  },
+  "image12.png": {
+    "view": "view-2d11622cf8ba165fe284.webp",
+    "card": "card-2d11622cf8ba165fe284.webp"
+  },
+  "image11.png": {
+    "view": "view-980082a1a74441ad835c.webp"
+  },
+  "image13.png": {
+    "view": "view-0baa9ad1771a02657012.webp"
+  },
+  "image14.png": {
+    "view": "view-1ba480a2c2188a449b69.webp"
+  },
+  "image15.jpeg": {
+    "view": "view-b2f01994770cd88a0f07.webp",
+    "card": "card-b2f01994770cd88a0f07.webp"
+  },
+  "image16.jpeg": {
+    "view": "view-b72c683a2acfa2cb12f6.webp"
+  },
+  "image17.jpeg": {
+    "view": "view-62cac391b7d6046543b4.webp"
+  }
+};
+
+window.portfolioImageSource = function (source, kind = "view") {
+  if (typeof source !== "string" || !source.startsWith(projectImageFolder)) return source;
+  const name = source.slice(projectImageFolder.length).split(/[?#]/, 1)[0];
+  let decoded = name;
+  try { decoded = decodeURIComponent(name); } catch { /* A literal percent sign can be part of a filename. */ }
+  if (!Object.hasOwn(webImages, decoded)) return source;
+  const versions = webImages[decoded];
+  const file = versions[kind] || versions.view;
+  return file ? projectImageFolder + "web/" + file : source;
+};
+
 function currentMediaPath(src) {
   if (typeof src !== "string") return src;
   const match = /^assets\/media\/([^/]+)\/([^?#]+)(.*)$/.exec(src);
