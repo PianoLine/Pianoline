@@ -88,7 +88,7 @@ window.PORTFOLIO_CONTENT = {
         }
       ],
       "cover": {
-        "src": "assets/media/projects/images/image1.png",
+        "src": "assets/media/projects/images/cover-2b465f5c76b89c4534628a0a4aab58a5b63876c235c1c233381cab6f184d39bf.png",
         "alt": "《幽都绘卷》关卡与路线引导"
       },
       "contribution": {
@@ -152,15 +152,15 @@ window.PORTFOLIO_CONTENT = {
               "alt": "幽都绘卷场景氛围"
             },
             {
-              "label": "项目展示",
-              "note": "《幽都绘卷》项目概览。",
-              "src": "assets/media/projects/images/image3.png",
-              "alt": "幽都绘卷项目展示板"
-            },
-            {
               "src": "assets/media/projects/images/夜林_仅调色.png",
               "alt": "幽都绘卷场景氛围",
               "label": "场景氛围",
+              "note": ""
+            },
+            {
+              "src": "assets/media/projects/images/screenshot-cf9803bd84a91349099339765a412f819b502f4c79e5780818f69c277f49b724.png",
+              "alt": "幽都绘卷项目概览",
+              "label": "项目概览",
               "note": ""
             }
           ],
@@ -196,17 +196,38 @@ window.PORTFOLIO_CONTENT = {
             {
               "title": "主角状态机",
               "text": "玩家角色可以完成近战、远程攻击、闪避和跳劈等动作状态。",
-              "screenshots": []
+              "screenshots": [
+                {
+                  "src": "assets/media/projects/images/screenshot-4364007d48d16ca1696a43be3ca4b1265d4e513e68d7f1f9457320e385ab11d2.png",
+                  "alt": "",
+                  "label": "玩家角色动画状态机",
+                  "note": ""
+                }
+              ]
             },
             {
               "title": "敌人与 AI",
               "text": "制作 5 种行为各异的敌人与 1 个 BOSS，敌人AI根据玩家距离可以使用不同的招式。",
-              "screenshots": []
+              "screenshots": [
+                {
+                  "src": "assets/media/projects/images/screenshot-6c290ed635510befe023d55c97d5c245a7f24c5b8c5ce2c5ffcf1c4f87fd813a.png",
+                  "alt": "",
+                  "label": "敌人AI行为树",
+                  "note": ""
+                }
+              ]
             },
             {
               "title": "场景表现",
               "text": "制作场景 Shader，植物 Shader , 并通过上下层视野、栏杆与缺口组织探索引导。",
-              "screenshots": []
+              "screenshots": [
+                {
+                  "src": "assets/media/projects/images/screenshot-c3bb1ed4c61cfd62c17e645c88ccf088567ddbfe6a8c812b1443a006e539405b.png",
+                  "alt": "",
+                  "label": "场景风格化树叶Shader",
+                  "note": ""
+                }
+              ]
             }
           ]
         },
