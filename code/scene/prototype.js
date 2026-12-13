@@ -248,7 +248,7 @@
   }
 
   async function resolveCardArt(project) {
-    const sources = [project.cover?.src, project.cover?.cardSrc, ...window.portfolioProjectScreenshots(project).map(image => image.src)];
+    const sources = [project.cover?.src, ...window.portfolioProjectScreenshots(project).map(image => image.src)];
     for (const source of new Set(sources.filter(Boolean))) {
       try {
         const image = new Image();
@@ -802,7 +802,7 @@
     const lineTime = say(randomLine(["有没有人类告诉你这是不礼貌的…", "有点疼…"]), true);
     const transition = get("transition");
     const image = get("transition-image");
-    const cover = project.cover?.src || project.cover?.cardSrc;
+    const cover = project.cover?.src;
     const point = ghost.getBoundingClientRect(), scene = arena.getBoundingClientRect();
     transition.style.setProperty("--deal-x", (point.left + point.width / 2 - scene.left - scene.width / 2) + "px");
     transition.style.setProperty("--deal-y", (point.top + point.height / 2 - scene.top - scene.height / 2) + "px");

@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $source = Join-Path $root 'prototype'
 $destination = Join-Path $root 'code/scene'
-$media = Join-Path $root 'assets/media/scene'
+$media = Join-Path $root 'assets/media/home/books'
 $runtimeFiles = @(
     'prototype.css'
     'prototype.js'

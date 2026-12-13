@@ -60,6 +60,38 @@ function normalizeProjectSections(project) {
   return sections;
 }
 
+const duplicateScreenshots = new Map([
+  ["screenshot-1e47be77d11be0cd849def00ee1ca51fb058dc53e0b549e603132b64af3e5966.png", "夜林_仅调色.png"],
+  ["screenshot-2b465f5c76b89c4534628a0a4aab58a5b63876c235c1c233381cab6f184d39bf.png", "花海_仅调色.png"]
+]);
+const retiredCardImages = new Set(["forging-simulator.webp", "greedy-ghost.webp", "infinite-elevator.webp", "mind-museum.webp", "scroll-of-phantom-city.webp", "so-we-set-off.webp", "yellow-river-cleaner.webp"]);
+
+function currentMediaPath(src) {
+  if (typeof src !== "string") return src;
+  const match = /^assets\/media\/([^/]+)\/([^?#]+)(.*)$/.exec(src);
+  if (!match) return src;
+  const [, directory, name, suffix] = match;
+  switch (directory) {
+    case "portfolio-docx":
+    case "card-covers":
+    case "screenshots":
+      return "assets/media/projects/images/" + (directory === "screenshots" ? duplicateScreenshots.get(name) || name : name) + suffix;
+    case "videos":
+      return "assets/media/projects/videos/" + name + suffix;
+    case "music":
+      return "assets/media/home/music/" + (name.includes("/") ? name : "守望人/" + name) + suffix;
+    default:
+      return src;
+  }
+}
+
+function moveMediaFields(value, fields) {
+  if (!value) return;
+  for (const field of fields) {
+    if (typeof value[field] === "string") value[field] = currentMediaPath(value[field]);
+  }
+}
+
 window.normalizePortfolio = function (value) {
   const data = JSON.parse(JSON.stringify(value));
   data.theme ??= {};
@@ -68,7 +100,14 @@ window.normalizePortfolio = function (value) {
   data.playlist = Array.isArray(data.playlist) ? data.playlist.filter(track => typeof track?.src === "string") : [];
   data.brocadePlaylist = Array.isArray(data.brocadePlaylist) ? data.brocadePlaylist.filter(track => typeof track?.src === "string") : [];
   data.dreamPlaylist = Array.isArray(data.dreamPlaylist) ? data.dreamPlaylist.filter(track => typeof track?.src === "string") : [];
-  for (const post of data.posts) { post.blocks = Array.isArray(post.blocks) ? post.blocks : []; post.visible = post.visible !== false; }
+  moveMediaFields(data.profile, ["heroImage"]);
+  moveMediaFields(data.contact, ["resumeUrl"]);
+  for (const track of [...data.playlist, ...data.brocadePlaylist, ...data.dreamPlaylist]) moveMediaFields(track, ["src"]);
+  for (const post of data.posts) {
+    post.blocks = Array.isArray(post.blocks) ? post.blocks : [];
+    post.visible = post.visible !== false;
+    for (const block of post.blocks) moveMediaFields(block, ["src"]);
+  }
   for (const project of data.projects || []) {
     // Earlier saves included completion as a slash-separated category tag.
     project.category = String(project.category || "").split(/\s*[/／|｜]\s*/)
@@ -82,7 +121,21 @@ window.normalizePortfolio = function (value) {
     for (const name of ["purpose","flow","prototypeCards","prototypeText","roles","gallery","galleryText"]) {
       delete project[name];
     }
+    if (project.cover) {
+      const cover = project.cover;
+      const oldCard = typeof cover.cardSrc === "string" && cover.cardSrc.match(/^assets\/media\/card-covers\/([^?#]+)/);
+      if (!cover.src && cover.cardSrc && (!oldCard || !retiredCardImages.has(oldCard[1]))) {
+        cover.src = cover.cardSrc;
+        if (cover.editorCardFile) cover.editorCoverFile = cover.editorCardFile;
+      }
+      delete cover.cardSrc;
+      delete cover.editorCardFile;
+      moveMediaFields(cover, ["src"]);
+    }
+    for (const image of window.portfolioProjectScreenshots(project)) moveMediaFields(image, ["src"]);
+    for (const resource of project.resources || []) moveMediaFields(resource, ["url"]);
     project.video = project.video || {url:"", file:"", originalUrl:"", label:"演示视频", note:""};
+    moveMediaFields(project.video, ["url", "file", "originalUrl"]);
     project.meta = project.meta || [];
   }
   return data;

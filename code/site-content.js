@@ -19,7 +19,7 @@ window.PORTFOLIO_CONTENT = {
     "eyebrow": "System Designer",
     "headline": "GAME DESIGN",
     "intro": "",
-    "heroImage": "assets/media/portfolio-docx/image3.png",
+    "heroImage": "assets/media/projects/images/image3.png",
     "heroImageAlt": "《幽都绘卷》项目展示图",
     "profileTitle": "游戏玩法策划 / 系统策划 ",
     "profileCopy": "硕士毕业于格拉斯哥大学（University of Glasgow）\n关注游戏玩法、交互与系统设计，擅长通过 Unity 和 Unreal Engine 5 搭建原型，把想法转化为可以体验和验证的内容。",
@@ -88,8 +88,7 @@ window.PORTFOLIO_CONTENT = {
         }
       ],
       "cover": {
-        "cardSrc": "assets/media/card-covers/scroll-of-phantom-city.webp",
-        "src": "assets/media/portfolio-docx/image1.png",
+        "src": "assets/media/projects/images/image1.png",
         "alt": "《幽都绘卷》关卡与路线引导"
       },
       "contribution": {
@@ -149,17 +148,17 @@ window.PORTFOLIO_CONTENT = {
             {
               "label": "场景氛围",
               "note": "",
-              "src": "assets/media/screenshots/screenshot-2b465f5c76b89c4534628a0a4aab58a5b63876c235c1c233381cab6f184d39bf.png",
+              "src": "assets/media/projects/images/花海_仅调色.png",
               "alt": "幽都绘卷场景氛围"
             },
             {
               "label": "项目展示",
               "note": "《幽都绘卷》项目概览。",
-              "src": "assets/media/portfolio-docx/image3.png",
+              "src": "assets/media/projects/images/image3.png",
               "alt": "幽都绘卷项目展示板"
             },
             {
-              "src": "assets/media/screenshots/screenshot-1e47be77d11be0cd849def00ee1ca51fb058dc53e0b549e603132b64af3e5966.png",
+              "src": "assets/media/projects/images/夜林_仅调色.png",
               "alt": "幽都绘卷场景氛围",
               "label": "场景氛围",
               "note": ""
@@ -255,8 +254,7 @@ window.PORTFOLIO_CONTENT = {
         }
       ],
       "cover": {
-        "cardSrc": "assets/media/card-covers/forging-simulator.webp",
-        "src": "assets/media/portfolio-docx/image5.png",
+        "src": "assets/media/projects/images/image5.png",
         "alt": "《锻刀模拟器》项目展示图"
       },
       "contribution": {
@@ -325,13 +323,13 @@ window.PORTFOLIO_CONTENT = {
             {
               "label": "锻刀流程",
               "note": "图纸、加热、锻打、打磨与组装的流程说明。",
-              "src": "assets/media/portfolio-docx/image4.png",
+              "src": "assets/media/projects/images/image4.png",
               "alt": "锻刀模拟器流程图"
             },
             {
               "label": "项目展示",
               "note": "《锻刀模拟器》项目概览。",
-              "src": "assets/media/portfolio-docx/image5.png",
+              "src": "assets/media/projects/images/image5.png",
               "alt": "锻刀模拟器项目展示板"
             }
           ],
@@ -419,8 +417,7 @@ window.PORTFOLIO_CONTENT = {
         }
       ],
       "cover": {
-        "cardSrc": "assets/media/card-covers/yellow-river-cleaner.webp",
-        "src": "assets/media/portfolio-docx/image6.jpeg",
+        "src": "assets/media/projects/images/image6.jpeg",
         "alt": "《黄河清扫员》战斗截图"
       },
       "contribution": {
@@ -489,13 +486,13 @@ window.PORTFOLIO_CONTENT = {
             {
               "label": "战斗界面",
               "note": "项目中的卡牌战斗画面。",
-              "src": "assets/media/portfolio-docx/image6.jpeg",
+              "src": "assets/media/projects/images/image6.jpeg",
               "alt": "黄河清扫员战斗界面"
             },
             {
               "label": "卡牌选择",
               "note": "项目中的手牌与战斗 UI。",
-              "src": "assets/media/portfolio-docx/image7.png",
+              "src": "assets/media/projects/images/image7.png",
               "alt": "黄河清扫员卡牌界面"
             }
           ],
@@ -578,8 +575,7 @@ window.PORTFOLIO_CONTENT = {
         }
       ],
       "cover": {
-        "cardSrc": "assets/media/card-covers/greedy-ghost.webp",
-        "src": "assets/media/portfolio-docx/image8.jpeg",
+        "src": "assets/media/projects/images/image8.jpeg",
         "alt": "《贪婪幽灵》书架机关截图"
       },
       "contribution": {
@@ -639,7 +635,7 @@ window.PORTFOLIO_CONTENT = {
             {
               "label": "书架机关",
               "note": "当前原型中的可旋转书架。",
-              "src": "assets/media/portfolio-docx/image8.jpeg",
+              "src": "assets/media/projects/images/image8.jpeg",
               "alt": "贪婪幽灵书架机关"
             }
           ],
@@ -706,8 +702,7 @@ window.PORTFOLIO_CONTENT = {
         }
       ],
       "cover": {
-        "cardSrc": "assets/media/card-covers/infinite-elevator.webp",
-        "src": "assets/media/portfolio-docx/image9.png",
+        "src": "assets/media/projects/images/image9.png",
         "alt": "《无限电梯》游戏画面"
       },
       "contribution": {
@@ -776,13 +771,13 @@ window.PORTFOLIO_CONTENT = {
             {
               "label": "楼层 0",
               "note": "初始楼层中的电梯与判定区域。",
-              "src": "assets/media/portfolio-docx/image9.png",
+              "src": "assets/media/projects/images/image9.png",
               "alt": "无限电梯初始画面"
             },
             {
               "label": "楼层 1",
               "note": "下一楼层中的即时反应挑战。",
-              "src": "assets/media/portfolio-docx/image10.png",
+              "src": "assets/media/projects/images/image10.png",
               "alt": "无限电梯楼层挑战"
             }
           ],
@@ -865,8 +860,7 @@ window.PORTFOLIO_CONTENT = {
         }
       ],
       "cover": {
-        "cardSrc": "assets/media/card-covers/mind-museum.webp",
-        "src": "assets/media/portfolio-docx/image12.png",
+        "src": "assets/media/projects/images/image12.png",
         "alt": "《心灵博物馆》随机房间截图"
       },
       "contribution": {
@@ -935,25 +929,25 @@ window.PORTFOLIO_CONTENT = {
             {
               "label": "文字线索",
               "note": "任务说明与文物描述界面。",
-              "src": "assets/media/portfolio-docx/image11.png",
+              "src": "assets/media/projects/images/image11.png",
               "alt": "心灵博物馆文字线索"
             },
             {
               "label": "随机房间",
               "note": "随机生成的房间与路线。",
-              "src": "assets/media/portfolio-docx/image12.png",
+              "src": "assets/media/projects/images/image12.png",
               "alt": "心灵博物馆随机房间"
             },
             {
               "label": "文物匹配",
               "note": "文物与目标位置的交互画面。",
-              "src": "assets/media/portfolio-docx/image13.png",
+              "src": "assets/media/projects/images/image13.png",
               "alt": "心灵博物馆文物匹配"
             },
             {
               "label": "空间探索",
               "note": "项目中的随机空间场景。",
-              "src": "assets/media/portfolio-docx/image14.png",
+              "src": "assets/media/projects/images/image14.png",
               "alt": "心灵博物馆空间探索"
             }
           ],
@@ -1036,8 +1030,7 @@ window.PORTFOLIO_CONTENT = {
         }
       ],
       "cover": {
-        "cardSrc": "assets/media/card-covers/so-we-set-off.webp",
-        "src": "assets/media/portfolio-docx/image15.jpeg",
+        "src": "assets/media/projects/images/image15.jpeg",
         "alt": "《So, we set off》战斗场景截图"
       },
       "contribution": {
@@ -1106,19 +1099,19 @@ window.PORTFOLIO_CONTENT = {
             {
               "label": "战斗场景",
               "note": "项目中的角色与战斗环境。",
-              "src": "assets/media/portfolio-docx/image15.jpeg",
+              "src": "assets/media/projects/images/image15.jpeg",
               "alt": "So we set off 战斗场景"
             },
             {
               "label": "技能选择",
               "note": "技能与元素资源相关的 UI。",
-              "src": "assets/media/portfolio-docx/image16.jpeg",
+              "src": "assets/media/projects/images/image16.jpeg",
               "alt": "So we set off 技能选择"
             },
             {
               "label": "三消战斗",
               "note": "棋盘消除与回合制战斗界面。",
-              "src": "assets/media/portfolio-docx/image17.jpeg",
+              "src": "assets/media/projects/images/image17.jpeg",
               "alt": "So we set off 三消战斗"
             }
           ],
@@ -1202,39 +1195,39 @@ window.PORTFOLIO_CONTENT = {
   "playlist": [
     {
       "title": "mwoytxpi-6skbjk-Eluvium---The-Well-Meaning-Professor",
-      "src": "assets/media/music/mwoytxpi-6skbjk-Eluvium---The-Well-Meaning-Professor.mp3"
+      "src": "assets/media/home/music/守望人/mwoytxpi-6skbjk-Eluvium---The-Well-Meaning-Professor.mp3"
     },
     {
       "title": "my head is empty - i was only temporary 2 u",
-      "src": "assets/media/music/my head is empty - i was only temporary 2 u.mp3"
+      "src": "assets/media/home/music/守望人/my head is empty - i was only temporary 2 u.mp3"
     }
   ],
   "brocadePlaylist": [
     {
       "title": "宮澤翔衣 - Heolstor the Nightlord",
-      "src": "assets/media/music/白色人偶/宮澤翔衣 - Heolstor the Nightlord.mp3"
+      "src": "assets/media/home/music/白色人偶/宮澤翔衣 - Heolstor the Nightlord.mp3"
     },
     {
       "title": "宮澤翔衣 - Nightreign",
-      "src": "assets/media/music/白色人偶/宮澤翔衣 - Nightreign.mp3"
+      "src": "assets/media/home/music/白色人偶/宮澤翔衣 - Nightreign.mp3"
     },
     {
       "title": "宮澤翔衣 - Traitorous Straghess",
-      "src": "assets/media/music/白色人偶/宮澤翔衣 - Traitorous Straghess.mp3"
+      "src": "assets/media/home/music/白色人偶/宮澤翔衣 - Traitorous Straghess.mp3"
     }
   ],
   "dreamPlaylist": [
     {
       "title": "齋藤司 - Cleric Beast",
-      "src": "assets/media/music/梦庭人偶/齋藤司 - Cleric Beast.mp3"
+      "src": "assets/media/home/music/梦庭人偶/齋藤司 - Cleric Beast.mp3"
     },
     {
       "title": "齋藤司 - Laurence, the First Vicar",
-      "src": "assets/media/music/梦庭人偶/齋藤司 - Laurence, the First Vicar.mp3"
+      "src": "assets/media/home/music/梦庭人偶/齋藤司 - Laurence, the First Vicar.mp3"
     },
     {
       "title": "齋藤司 - The First Hunter",
-      "src": "assets/media/music/梦庭人偶/齋藤司 - The First Hunter.mp3"
+      "src": "assets/media/home/music/梦庭人偶/齋藤司 - The First Hunter.mp3"
     }
   ]
 };
