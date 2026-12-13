@@ -19,7 +19,7 @@
     <script>
       const stylesheet = document.createElement("link");
       stylesheet.rel = "stylesheet";
-      stylesheet.href = new URL("code/editor.css?v=editor-branch", editorAssets);
+      stylesheet.href = new URL("code/editor.css?v=cover-picker", editorAssets);
       document.head.append(stylesheet);
     </script>
   </head>
@@ -70,7 +70,7 @@
       for (const file of ["code/project-files.js", "code/export-site.js", "code/editor.js"]) {
         const script = document.createElement("script");
         script.async = false;
-        script.src = new URL(file + "?v=local-entry", editorAssets);
+        script.src = new URL(file + "?v=project-cover", editorAssets);
         document.body.append(script);
       }
     </script>

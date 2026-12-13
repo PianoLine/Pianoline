@@ -8,7 +8,10 @@
 
 .editor-screenshots { display: grid; gap: 10px; margin-block: 12px; }
 .editor-screenshots .editor-add { justify-self: start; }
-.editor-screenshot-preview:not([hidden]) { display: block; max-width: 100%; max-height: 180px; object-fit: contain; }
+.editor-image-picker { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.editor-image-picker small { color: var(--dim); }
+.editor-image-preview:not([hidden]) { display: block; max-width: 100%; max-height: 180px; object-fit: contain; }
+.editor-cover-grid { margin-top: 16px; }
 
 .editor-card-actions { display: flex; justify-content: flex-end; }
 .editor-card-actions button, .editor-add { cursor: pointer; }
