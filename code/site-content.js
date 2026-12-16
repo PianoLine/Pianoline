@@ -136,7 +136,7 @@ window.PORTFOLIO_CONTENT = {
         ]
       },
       "resources": [],
-      "teamSize": "团队项目/策划",
+      "teamSize": "团队项目",
       "multiplayer": true,
       "sections": [
         {
@@ -255,7 +255,7 @@ window.PORTFOLIO_CONTENT = {
       "category": "UE5 VR",
       "title": "锻刀模拟器（VR）",
       "short": "一款以完整锻刀流程为核心的 VR 模拟器项目，从选取图纸、加热锻打到组装与试刀。",
-      "intro": "使用 Unreal Engine 5 开发，主要探索 VR 制作流程。玩家可选择刀型图纸与钢材，完成加热、锻打、打磨、刀柄组装与劈砍试刀。",
+      "intro": "使用 Unreal Engine 5 开发，探索 VR 制作流程。玩家可选择刀型图纸与钢材，完成加热、锻打、打磨、刀柄组装与劈砍试刀。",
       "meta": [
         {
           "label": "项目制作人数",
@@ -275,7 +275,7 @@ window.PORTFOLIO_CONTENT = {
         }
       ],
       "cover": {
-        "src": "assets/media/projects/images/image5.png",
+        "src": "assets/media/projects/images/cover-60f6207543210af4b54f13cefb7949d9e02dacf9c261ea040856ff1166bfea66.png",
         "alt": "《锻刀模拟器》项目展示图"
       },
       "contribution": {
@@ -329,17 +329,8 @@ window.PORTFOLIO_CONTENT = {
         {
           "type": "purpose",
           "title": "项目概述",
-          "text": "项目围绕一把刀从图纸到成品的制作流程设计 VR 交互，让玩家通过连续操作理解加热、锻打、打磨、组装与试刀之间的关系。",
-          "items": [
-            {
-              "title": "流程体验",
-              "text": "将选图纸、选钢材、加热、锻打、打磨、组装与测试串联为完整流程。"
-            },
-            {
-              "title": "状态反馈",
-              "text": "钢材热度会随时间下降，并以颜色和亮度提示；只有在热状态下才能进行锻造。"
-            }
-          ],
+          "text": "项目灵感来源锻刀大赛。围绕一把刀从图纸到成品的制作流程设计 VR 交互，让玩家通过操作体验加热、锻打、打磨、组装与试刀。",
+          "items": [],
           "screenshots": [
             {
               "label": "锻刀流程",
@@ -364,22 +355,50 @@ window.PORTFOLIO_CONTENT = {
             {
               "title": "选择图纸",
               "text": "选取想要锻造的刀型图纸，并放置到图纸台上。",
-              "screenshots": []
+              "screenshots": [
+                {
+                  "src": "assets/media/projects/images/screenshot-c238d886b9fe976da6fdd59b3a74a497e5d8e57035060bf84c008a905907c3dc.png",
+                  "alt": "",
+                  "label": "",
+                  "note": ""
+                }
+              ]
             },
             {
               "title": "加热钢材",
               "text": "将钢材放入炉中加热，观察热度的颜色与亮度反馈。",
-              "screenshots": []
+              "screenshots": [
+                {
+                  "src": "assets/media/projects/images/screenshot-ab25228bf60c1697de7bd8b0662158265fd0ce97afadac7f6524db5fc5ec777f.png",
+                  "alt": "",
+                  "label": "",
+                  "note": ""
+                }
+              ]
             },
             {
               "title": "锻打与打磨",
-              "text": "在铁砧上敲打成型，再进行打磨。",
-              "screenshots": []
+              "text": "在铁砧上敲打成型，再放置到磨刀锯进行打磨。",
+              "screenshots": [
+                {
+                  "src": "assets/media/projects/images/screenshot-60f6207543210af4b54f13cefb7949d9e02dacf9c261ea040856ff1166bfea66.png",
+                  "alt": "",
+                  "label": "",
+                  "note": ""
+                }
+              ]
             },
             {
               "title": "组装与试刀",
-              "text": "自由组装不同刀柄，并使用射线检测劈砍方向来测试木材。",
-              "screenshots": []
+              "text": "自由组装不同刀柄，并且可以使用组装好的到劈砍木材进行测试。",
+              "screenshots": [
+                {
+                  "src": "assets/media/projects/images/screenshot-7a9be819c2f8f91d4b1759fdc1bca9dac2313feb8bc317640770e67c2f221567.png",
+                  "alt": "",
+                  "label": "",
+                  "note": ""
+                }
+              ]
             }
           ]
         },
@@ -390,22 +409,22 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "图纸与材料",
-              "text": "通过选择不同的图纸，可以实现刀型的选择。选择不同的钢材将会决定最终刀刃的外观。",
+              "text": "采用数据驱动架构，将图纸与刀刃资源分别配置于独立的数据表中。玩家选择图纸后，系统自动检索并匹配对应的刀刃模型，同时根据所选材料动态应用差异化材质。",
               "screenshots": []
             },
             {
               "title": "热度机制",
-              "text": "钢材热度随时间降低，并通过颜色与亮度提供状态提示。",
+              "text": "通过内置计时器构建热度衰减机制，将剩余时间映射为归一化热度参数，实时驱动 Shader 中的颜色插值与自发光强度变化。玩家可直接通过模型的色彩及亮度变化判断当前状态。",
               "screenshots": []
             },
             {
               "title": "锻打与打磨",
-              "text": "钢材热态下才可锻造，后续可进入打磨流程。",
+              "text": "采用阶段式状态管理机制，将锻打与打磨流程划分为多个加工阶段。根据玩家的交互进度，依次切换预设模型与材质资源。",
               "screenshots": []
             },
             {
               "title": "刀柄与试刀",
-              "text": "可自由组装不同刀柄，并通过射线检测完成劈砍试刀。",
+              "text": "采用模块化资源组合设计，支持不同刀柄与刀刃的自由搭配。通过射线检测（Raycast）识别玩家的交互方向与目标命中位置，触发对应的物体破碎效果。结合了破碎网格与实时刚体物理模拟，使目标碎块根据交互方向产生差异化的位移、旋转及碰撞反馈。",
               "screenshots": []
             }
           ]
@@ -417,7 +436,7 @@ window.PORTFOLIO_CONTENT = {
       "number": "03",
       "category": "UNITY",
       "title": "黄河清扫员",
-      "short": "NCDA 未来设计师参赛作品；以类《杀戮尖塔》战斗流程为参照，探索模块化与表格化卡牌配置。",
+      "short": "NCDA 未来设计师参赛作品；以《杀戮尖塔》战斗流程为参照，实现模块化与表格化卡牌配置。",
       "intro": "使用 Unity 开发。项目以卡牌战斗流程为核心，并通过模块化、表格化配置支持快速调整或创建不同数值的卡牌。",
       "meta": [
         {
@@ -434,7 +453,7 @@ window.PORTFOLIO_CONTENT = {
         },
         {
           "label": "项目背景",
-          "value": "NCDA 未来设计师参赛作品"
+          "value": "类肉鸽卡牌游戏"
         }
       ],
       "cover": {
