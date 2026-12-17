@@ -11,6 +11,7 @@ window.portfolioProjectSectionTypes = Object.freeze({
   purpose: {title:"项目概述", description:"概述说明", item:"概述卡片"},
   flow: {title:"玩法流程", description:"流程说明", item:"流程步骤"},
   prototype: {title:"原型内容", description:"板块说明", item:"原型卡片"},
+  design: {title:"设计思路", description:"设计目标与约束", item:"设计卡片"},
   roles: {title:"职责分工", item:"职责卡片"}
 });
 
@@ -20,7 +21,7 @@ function normalizeScreenshots(value) {
 
 window.portfolioProjectScreenshots = function (project) {
   return project.sections.flatMap(section => section.type === "purpose" ? section.screenshots :
-    section.type === "flow" || section.type === "prototype" ? section.items.flatMap(item => item.screenshots) : []);
+    ["flow","prototype","design"].includes(section.type) ? section.items.flatMap(item => item.screenshots) : []);
 };
 
 function normalizeProjectSections(project) {
@@ -42,9 +43,9 @@ function normalizeProjectSections(project) {
     title:typeof section.title === "string" ? section.title : types[section.type].title,
     text:typeof section.text === "string" ? section.text : "",
     items:(Array.isArray(section.items) ? section.items : []).filter(item => item && typeof item === "object").map(item =>
-      section.type === "flow" || section.type === "prototype" ? {...item,screenshots:normalizeScreenshots(item.screenshots)} : item),
+      ["flow","prototype","design"].includes(section.type) ? {...item,screenshots:normalizeScreenshots(item.screenshots)} : item),
     ...(section.type === "purpose" ? {screenshots:normalizeScreenshots(section.screenshots),screenshotNote:section.screenshotNote ?? ""} : {}),
-    ...(section.type === "roles" ? {visible:section.visible !== false} : {})
+    visible:section.visible !== false, columns:section.columns ?? 0
   }));
   const oldGallery = normalizeScreenshots(project.gallery);
   const oldNote = typeof project.galleryText === "string" ? project.galleryText : "";
@@ -202,6 +203,10 @@ window.normalizePortfolio = function (value) {
     const oldTeam = (project.meta || []).find(item => /人数|制作人数/.test(item.label));
     project.teamSize = project.teamSize ?? oldTeam?.value ?? "待填写";
     project.sections = normalizeProjectSections(project);
+    initializeDesignNotes(project);
+    project.resources ??= [];
+    project.resourceTitle ??= "相关资料";
+    project.videoFirst ??= false;
     // Once migrated, the ordered array is the source of truth, including an empty array.
     for (const name of ["purpose","flow","prototypeCards","prototypeText","roles","gallery","galleryText"]) {
       delete project[name];
@@ -223,6 +228,72 @@ window.normalizePortfolio = function (value) {
     moveMediaFields(project.video, ["url", "file", "originalUrl"]);
     project.meta = project.meta || [];
   }
+  window.syncPortfolioOverview(data);
   return data;
 };
 
+
+// The overview has its own ordering. Project IDs keep the hand and page URLs stable.
+const featuredDefaults = {
+  "so-we-set-off": ["战斗系统 · 资源循环", "用一次消除同时结算战斗效果与技能资源，让有限步数产生两种收益。"],
+  "scroll-of-phantom-city": ["关卡设计 · 动画", "用上下层视野、栏杆与缺口引导探索，参与场景美术与角色动画制作。"],
+  "infinite-elevator": ["玩法原型 · 风险选择", "把生存和恢复放在同一块仪表盘上，让停针时机随血量与指针速度变化。"]
+};
+
+window.syncPortfolioOverview = function (data) {
+  const projects = data.projects || [];
+  const o = data.overview ??= {};
+  data.home = { brand:"PIANOLINE", aboutTitle:"个人简介", projectsTitle:"项目案例", updatesTitle:"动态与开发日志",
+    navAbout:"简介", navProjects:"项目", navUpdates:"动态", navContact:"联系", cardAction:"查看项目详情",
+    footer:"游戏设计 · VR 交互 · 技术原型", useWorkOrder:true, startInOverview:true, ...data.home };
+  const defaults = {
+    enabled:true, nav:"快速浏览", home:"互动首页", title:"游戏策划作品集",
+    intro:"我用 Unity 和 Unreal Engine 制作游戏原型，关注战斗资源、关卡引导与玩家决策。",
+    resume:"查看简历", details:"查看项目", showEmail:true, showTags:true, showCovers:true,
+    columns:3, width:1216, gap:48, imageRatio:"wide", textSize:16,
+    blocks:[
+      {id:"featured",title:"精选项目",visible:true},
+      {id:"archive",title:"更多作品",visible:true},
+      {id:"resources",title:"策划文档与演示",visible:true},
+      {id:"posts",title:"设计笔记",visible:true}
+    ]
+  };
+  for (const [key,value] of Object.entries(defaults)) o[key] ??= value;
+  const ids = new Set(projects.map(p=>p.id));
+  const order = Array.isArray(o.entries) ? o.entries : Object.keys(featuredDefaults).map(id=>({id}));
+  o.entries = [];
+  for (const entry of [...order,...projects.map(p=>({id:p.id}))]) {
+    if (!ids.delete(entry.id)) continue;
+    const copy = featuredDefaults[entry.id];
+    o.entries.push({imageIndex:entry.id==="so-we-set-off" ? 3 : 0,featured:!!copy,visible:true,focus:copy?.[0] || "",note:copy?.[1] || "",...entry});
+  }
+};
+
+function initializeDesignNotes(project) {
+  // Only seed legacy projects once. A later removal or an intentionally empty project stays empty.
+  if (project.designNotesInitialized || !project.sections.length) return;
+  project.designNotesInitialized = true;
+  const examples = {
+    "so-we-set-off": [
+      "一次交换，两种收益",
+      ["步数决定出手顺序","每次交换都占用一步。棋盘上能立刻造成伤害的消除，和能凑齐技能消耗的消除，未必是同一组。"],
+      ["即时效果与技能资源","消除产生伤害或治疗等即时效果，同时积累对应的元素资源。玩家根据结算后的敌我状态，在立即释放技能与保留资源之间作出选择。"]
+    ],
+    "infinite-elevator": [
+      "同一个指针，不同的风险",
+      ["生命值与停针决策","绿色区域用于推进楼层，蓝色区域用于恢复生命。生命值较低且出现蓝色区域时，玩家需要权衡恢复收益与等待指针抵达该区域的时间成本。"],
+      ["楼层间的判定变化","区域分布和指针速度会变化。黄色区域扣血，红色区域或超时直接失败，玩家需要同时考虑落点与剩余时间。"]
+    ],
+    "scroll-of-phantom-city": [
+      "用视野组织探索路线",
+      ["提前展示目的地","通过上下层的视野关系，让玩家在抵达另一层之前先看到可探索的空间。"],
+      ["用边界提示通路","栏杆形成连续的空间边界，缺口打破这种连续性，为玩家提供寻找下一段路径的线索。"]
+    ]
+  };
+  const example = examples[project.id];
+  if (!example || project.sections.some(s=>s.type==="design")) return;
+  const [title,...items] = example;
+  const first = project.sections.findIndex(s=>s.type==="purpose");
+  project.sections.splice(first+1,0,{type:"design",title,visible:true,columns:2,text:"",
+    items:items.map(([title,text])=>({title,text,screenshots:[]}))});
+}

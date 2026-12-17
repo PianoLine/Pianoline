@@ -2,7 +2,8 @@ window.PORTFOLIO_CONTENT = {
   "meta": {
     "siteTitle": "PIANOLINE",
     "templateMode": false,
-    "year": "2026"
+    "year": "2026",
+    "designWordingVersion": 1
   },
   "theme": {
     "accent": "#d3a062",
@@ -33,6 +34,18 @@ window.PORTFOLIO_CONTENT = {
     "facts": []
   },
   "home": {
+    "brand": "PIANOLINE",
+    "aboutTitle": "个人简介",
+    "projectsTitle": "项目案例",
+    "updatesTitle": "动态与开发日志",
+    "navAbout": "简介",
+    "navProjects": "项目",
+    "navUpdates": "动态",
+    "navContact": "联系",
+    "cardAction": "查看项目详情",
+    "footer": "游戏设计 · VR 交互 · 技术原型",
+    "useWorkOrder": true,
+    "startInOverview": true,
     "aboutIntro": "",
     "projectsIntro": "",
     "guideLabel": "03 / PROJECT STATUS",
@@ -164,7 +177,28 @@ window.PORTFOLIO_CONTENT = {
               "note": ""
             }
           ],
-          "screenshotNote": "关卡路线、项目展示与场景氛围截图。"
+          "screenshotNote": "关卡路线、项目展示与场景氛围截图。",
+          "visible": true,
+          "columns": 0
+        },
+        {
+          "type": "design",
+          "title": "环境引导",
+          "text": "",
+          "items": [
+            {
+              "title": "展示可吸引玩家的主要目的地",
+              "text": "通过上下层的视野关系，让玩家在抵达另一层之前先看到可探索的空间。",
+              "screenshots": []
+            },
+            {
+              "title": "用边界提示通路",
+              "text": "栏杆形成连续的空间边界，缺口打破这种连续性，为玩家提供寻找下一段路径的线索。",
+              "screenshots": []
+            }
+          ],
+          "visible": true,
+          "columns": 2
         },
         {
           "type": "flow",
@@ -186,7 +220,9 @@ window.PORTFOLIO_CONTENT = {
               "text": "利用远程手段（消耗资源）或近战手段，抓住破绽攻击敌人。",
               "screenshots": []
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "prototype",
@@ -207,7 +243,7 @@ window.PORTFOLIO_CONTENT = {
             },
             {
               "title": "敌人与 AI",
-              "text": "制作 5 种行为各异的敌人与 1 个 BOSS，敌人AI根据玩家距离可以使用不同的招式。",
+              "text": "制作 5 种行为各异的敌人与 1 个种BOSS级敌人，敌人AI可以使用不同的招式。AI会根据与玩家距离使用招式，并内置了招式CD。",
               "screenshots": [
                 {
                   "src": "assets/media/projects/images/screenshot-6c290ed635510befe023d55c97d5c245a7f24c5b8c5ce2c5ffcf1c4f87fd813a.png",
@@ -229,7 +265,9 @@ window.PORTFOLIO_CONTENT = {
                 }
               ]
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "roles",
@@ -241,21 +279,25 @@ window.PORTFOLIO_CONTENT = {
               "text": "负责策划游戏的背景故事，美术风格以及关卡设计。"
             },
             {
-              "title": "项目美术素材",
-              "text": "担任项目中的一部分美术，主要做了大部分的2D美术素材以及所有角色的动画。"
+              "title": "项目美术",
+              "text": "担任项目中的美术，承担了2D美术素材以及所有角色的动画。"
             }
           ],
-          "visible": true
+          "visible": true,
+          "columns": 0
         }
-      ]
+      ],
+      "designNotesInitialized": true,
+      "resourceTitle": "相关资料",
+      "videoFirst": false
     },
     {
       "id": "forging-simulator",
       "number": "02",
       "category": "UE5 VR",
       "title": "锻刀模拟器（VR）",
-      "short": "一款以完整锻刀流程为核心的 VR 模拟器项目，从选取图纸、加热锻打到组装与试刀。",
-      "intro": "使用 Unreal Engine 5 开发，探索 VR 制作流程。玩家可选择刀型图纸与钢材，完成加热、锻打、打磨、刀柄组装与劈砍试刀。",
+      "short": "通过物体的色彩、亮度和外形变化呈现操作结果与阶段进度，减少玩家在交互对象和界面提示之间切换视线的需求。",
+      "intro": "使用 Unreal Engine 5 独立开发VR 原型，将进度提示融入交互对象。玩家通过连续的色彩变化跟踪状态，通过模型切换识别阶段完成信号。",
       "meta": [
         {
           "label": "项目制作人数",
@@ -328,8 +370,8 @@ window.PORTFOLIO_CONTENT = {
       "sections": [
         {
           "type": "purpose",
-          "title": "项目概述",
-          "text": "项目灵感来源锻刀大赛。围绕一把刀从图纸到成品的制作流程设计 VR 交互，让玩家通过操作体验加热、锻打、打磨、组装与试刀。",
+          "title": "项目展示板",
+          "text": "项目灵感来自锻刀大赛，想呈现玩家亲身锻造属于自己的刀具的氛围感。",
           "items": [],
           "screenshots": [
             {
@@ -345,16 +387,18 @@ window.PORTFOLIO_CONTENT = {
               "alt": "锻刀模拟器项目展示板"
             }
           ],
-          "screenshotNote": "锻刀步骤说明与项目展示板。"
+          "screenshotNote": "锻刀步骤说明与项目展示板。",
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "flow",
-          "title": "玩法流程",
-          "text": "玩家按工序操作，并根据钢材状态决定下一步行为。",
+          "title": "交互反馈设计",
+          "text": "选择确认、状态变化、阶段完成和动作结果分别对应不同的视觉信号。",
           "items": [
             {
-              "title": "选择图纸",
-              "text": "选取想要锻造的刀型图纸，并放置到图纸台上。",
+              "title": "选择结果预览",
+              "text": "系统根据图纸切换最终呈现的刀具模型，玩家可以选择不同钢纹的锻材。玩家可以直接核对各种选择的组合效果。",
               "screenshots": [
                 {
                   "src": "assets/media/projects/images/screenshot-c238d886b9fe976da6fdd59b3a74a497e5d8e57035060bf84c008a905907c3dc.png",
@@ -365,8 +409,8 @@ window.PORTFOLIO_CONTENT = {
               ]
             },
             {
-              "title": "加热钢材",
-              "text": "将钢材放入炉中加热，观察热度的颜色与亮度反馈。",
+              "title": "状态反馈",
+              "text": "选择图纸与锻体后将锻体烧热。物体的颜色与亮度随剩余时间同步变化，玩家可据此识别状态的变化趋势。",
               "screenshots": [
                 {
                   "src": "assets/media/projects/images/screenshot-ab25228bf60c1697de7bd8b0662158265fd0ce97afadac7f6524db5fc5ec777f.png",
@@ -377,8 +421,8 @@ window.PORTFOLIO_CONTENT = {
               ]
             },
             {
-              "title": "锻打与打磨",
-              "text": "在铁砧上敲打成型，再放置到磨刀锯进行打磨。",
+              "title": "阶段完成提示",
+              "text": "将锻体烧热进入锻造与打磨环节。进度达到阶段切换条件时，锻体更换模型或材质，以外观变化标记当前阶段结束。",
               "screenshots": [
                 {
                   "src": "assets/media/projects/images/screenshot-60f6207543210af4b54f13cefb7949d9e02dacf9c261ea040856ff1166bfea66.png",
@@ -389,8 +433,8 @@ window.PORTFOLIO_CONTENT = {
               ]
             },
             {
-              "title": "组装与试刀",
-              "text": "自由组装不同刀柄，并且可以使用组装好的到劈砍木材进行测试。",
+              "title": "动作结果反馈",
+              "text": "将锻造好的刀具组装，进入训练场劈砍物体试刀。虚拟物体随玩家动作产生不同的运动轨迹，通过射线检测劈砍方向，结算物体破碎效果。",
               "screenshots": [
                 {
                   "src": "assets/media/projects/images/screenshot-7a9be819c2f8f91d4b1759fdc1bca9dac2313feb8bc317640770e67c2f221567.png",
@@ -400,44 +444,51 @@ window.PORTFOLIO_CONTENT = {
                 }
               ]
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "prototype",
-          "title": "原型内容",
-          "text": "项目重点是 Unreal Engine 5 的 VR 制作流程与连续工序交互。",
+          "title": "交互逻辑与视觉表现的分离",
+          "text": "将可替换的美术资源放进数据表，并为连续状态与阶段状态分别设计反馈规则。",
           "items": [
             {
-              "title": "图纸与材料",
-              "text": "采用数据驱动架构，将图纸与刀刃资源分别配置于独立的数据表中。玩家选择图纸后，系统自动检索并匹配对应的刀刃模型，同时根据所选材料动态应用差异化材质。",
+              "title": "图纸与材质独立配置",
+              "text": "图纸表关联模型资源，材质按玩家的选择单独应用。新增外观组合时可以复用同一套选择逻辑。",
               "screenshots": []
             },
             {
-              "title": "热度机制",
-              "text": "通过内置计时器构建热度衰减机制，将剩余时间映射为归一化热度参数，实时驱动 Shader 中的颜色插值与自发光强度变化。玩家可直接通过模型的色彩及亮度变化判断当前状态。",
+              "title": "连续参数与着色器联动",
+              "text": "将计时器的剩余时间归一化，用同一个参数驱动 Shader 的颜色插值与自发光强度，保持两种视觉信号同步。",
               "screenshots": []
             },
             {
-              "title": "锻打与打磨",
-              "text": "采用阶段式状态管理机制，将锻打与打磨流程划分为多个加工阶段。根据玩家的交互进度，依次切换预设模型与材质资源。",
+              "title": "阶段进度与资源切换",
+              "text": "每个阶段对应一组模型和材质。达到阶段条件后切换资源。",
               "screenshots": []
             },
             {
-              "title": "刀柄与试刀",
-              "text": "采用模块化资源组合设计，支持不同刀柄与刀刃的自由搭配。通过射线检测（Raycast）识别玩家的交互方向与目标命中位置，触发对应的物体破碎效果。结合了破碎网格与实时刚体物理模拟，使目标碎块根据交互方向产生差异化的位移、旋转及碰撞反馈。",
+              "title": "场景物理反馈",
+              "text": "展示环节结合破碎网格与刚体模拟。碎块的位移、旋转和碰撞随交互变化。",
               "screenshots": []
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         }
-      ]
+      ],
+      "designNotesInitialized": true,
+      "resourceTitle": "相关资料",
+      "videoFirst": false
     },
     {
       "id": "yellow-river-cleaner",
       "number": "03",
       "category": "UNITY",
       "title": "黄河清扫员",
-      "short": "NCDA 未来设计师参赛作品；以《杀戮尖塔》战斗流程为参照，实现模块化与表格化卡牌配置。",
-      "intro": "使用 Unity 开发。项目以卡牌战斗流程为核心，并通过模块化、表格化配置支持快速调整或创建不同数值的卡牌。",
+      "short": "类《杀戮尖塔》回合制卡牌游戏。",
+      "intro": "Unity 独立完成的 NCDA 未来设计师参赛作品。参考《杀戮尖塔》的回合结构，设计了从手牌选择、敌我结算到战后获得新卡的战斗流程。",
       "meta": [
         {
           "label": "项目制作人数",
@@ -453,7 +504,7 @@ window.PORTFOLIO_CONTENT = {
         },
         {
           "label": "项目背景",
-          "value": "类肉鸽卡牌游戏"
+          "value": "类肉鸽回合制卡牌游戏"
         }
       ],
       "cover": {
@@ -510,92 +561,101 @@ window.PORTFOLIO_CONTENT = {
       "sections": [
         {
           "type": "purpose",
-          "title": "项目概述",
-          "text": "项目围绕类《杀戮尖塔》的卡牌战斗流程进行实现与练习，并将卡牌数值配置设计为可模块化调整的结构。",
+          "title": "回合决策与牌组成长",
+          "text": "卡牌决策分为回合内的手牌运用和战斗间的牌组成长。前者影响当前战局，后者改变后续战斗的可用卡牌组合。",
           "items": [
             {
-              "title": "战斗流程",
-              "text": "实现以出牌、敌我反馈与战斗推进为核心的卡牌战斗体验。"
+              "title": "回合内的手牌评估",
+              "text": "玩家结合敌我数值与手牌效果评估出牌收益，并根据结算后的状态调整下一回合的策略。"
             },
             {
-              "title": "数据配置",
-              "text": "卡牌支持模块化与表格化配置，便于创建数值不同的卡牌。"
+              "title": "战后的牌组更新",
+              "text": "战斗结束后获得的新卡加入牌组，扩展后续对局的抽牌范围和出牌选择。"
             }
           ],
           "screenshots": [
             {
               "label": "战斗界面",
-              "note": "项目中的卡牌战斗画面。",
+              "note": "",
               "src": "assets/media/projects/images/image6.jpeg",
               "alt": "黄河清扫员战斗界面"
             },
             {
               "label": "卡牌选择",
-              "note": "项目中的手牌与战斗 UI。",
+              "note": "",
               "src": "assets/media/projects/images/image7.png",
               "alt": "黄河清扫员卡牌界面"
             }
           ],
-          "screenshotNote": "卡牌战斗与 UI 画面截图。"
+          "screenshotNote": "卡牌战斗与 UI 画面截图。",
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "flow",
-          "title": "玩法流程",
-          "text": "本游戏玩法主要借鉴了《杀戮尖塔》。",
+          "title": "从读牌到获得新卡",
+          "text": "",
           "items": [
             {
-              "title": "进入战斗",
-              "text": "玩家进入卡牌战斗场景。",
+              "title": "读取局势",
+              "text": "进入战斗，查看敌我双方的初始数值和当前手牌。",
               "screenshots": []
             },
             {
-              "title": "选择卡牌",
-              "text": "在玩家的回合，玩家依据手牌信息与敌我双方的数值进行行动。",
+              "title": "选择行动",
+              "text": "根据卡牌效果，可使用消耗与当前战况，选定本回合使用的卡牌。可以随时结束回合。",
               "screenshots": []
             },
             {
-              "title": "回合结束",
-              "text": "完成敌我双方的伤害与状态反馈。",
+              "title": "进入新回合",
+              "text": "新回合重新分发新的手牌，旧手牌留在手中。",
               "screenshots": []
             },
             {
-              "title": "战斗结束",
-              "text": "战斗结束后会获得新的卡牌。",
+              "title": "获得新卡",
+              "text": "战斗结束后获取卡牌奖励，为后续对局增加新的出牌选择。",
               "screenshots": []
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "prototype",
-          "title": "原型内容",
-          "text": "该项目探索了模块化配置卡牌信息与敌人配置。",
+          "title": "把战斗规则与关卡内容分开",
+          "text": "将稳定的回合流程留在战斗逻辑中，将经常需要调整的卡牌和敌人参数放进各自的配置表。",
           "items": [
             {
-              "title": "战斗框架",
-              "text": "具备完整的类《杀戮尖塔》卡牌战斗流程。",
+              "title": "复用回合流程",
+              "text": "不同关卡共用出牌、敌我结算和战斗结束的处理流程。",
               "screenshots": []
             },
             {
-              "title": "模块化与表格化配置卡牌",
-              "text": "卡牌可按模块化方式组织，便于扩展。可通过表格创建不同数值的卡牌。",
+              "title": "调整卡牌数值",
+              "text": "通过卡牌表创建同一类效果的不同数值版本，方便对照它们在相同局势下的表现。",
               "screenshots": []
             },
             {
-              "title": "敌人表格化配置",
-              "text": "可通过表格创建不同关卡的不同敌人配置。",
+              "title": "调整关卡对手",
+              "text": "通过敌人表配置不同关卡的对手。保留同一套卡牌时，也能单独调整遭遇内容。",
               "screenshots": []
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         }
-      ]
+      ],
+      "designNotesInitialized": true,
+      "resourceTitle": "相关资料",
+      "videoFirst": false
     },
     {
       "id": "greedy-ghost",
       "number": "04",
       "category": "UNITY",
       "title": "贪婪幽灵",
-      "short": "一个围绕“同时旋转书架”展开的解谜小游戏 DEMO，玩家需要判断旋转是否会阻断道路。",
-      "intro": "使用 Unity 开发。当前原型中，玩家可同时旋转所有带有蓝色发光书本的书架，需要提前考虑路径是否会被遮挡。",
+      "short": "单交互设计关卡，只用一个旋转指令控制多座书架。眼前的路打开时，远处的出口也可能被挡住。",
+      "intro": "使用 Unity 中独立设计一个围绕同步旋转展开的空间谜题。玩家能直接控制的是一组书架，需要规划的却是穿过整片空间的路线。",
       "meta": [
         {
           "label": "项目制作人数",
@@ -668,8 +728,8 @@ window.PORTFOLIO_CONTENT = {
       "sections": [
         {
           "type": "purpose",
-          "title": "项目概述",
-          "text": "项目以书架旋转改变通路为核心机制，要求玩家在操作前预判多个书架同时旋转后对移动路径的影响。",
+          "title": "多条通路的联动控制",
+          "text": "我将带有蓝色发光书本的书架设为同一组机关。一次旋转可以打开当前通道，同时封闭后续路口，玩家需要提前规划整段路线。",
           "items": [],
           "screenshots": [
             {
@@ -679,42 +739,52 @@ window.PORTFOLIO_CONTENT = {
               "alt": "贪婪幽灵书架机关"
             }
           ],
-          "screenshotNote": "书架机关与空间路径截图。"
+          "screenshotNote": "书架机关与空间路径截图。",
+          "visible": false,
+          "columns": 0
         },
         {
           "type": "flow",
-          "title": "玩法流程",
-          "text": "玩家观察机关与通路关系，再执行旋转并根据结果继续前进。",
+          "title": "路径推演与移动决策",
+          "text": "",
           "items": [
             {
-              "title": "观察布局",
-              "text": "确认当前书架位置与可通行路径。",
+              "title": "识别联动范围",
+              "text": "根据蓝色发光书本的标记，识别参与同步旋转的书架。",
               "screenshots": []
             },
             {
-              "title": "预判变化",
-              "text": "思考同步旋转后哪些道路会被打开或阻断。",
-              "screenshots": []
-            },
-            {
-              "title": "执行旋转",
-              "text": "触发书架旋转操作。",
-              "screenshots": []
-            },
-            {
-              "title": "继续探索",
-              "text": "依据新的通路状态向下一处推进。",
+              "title": "尝试预判旋转后的空间占用",
+              "text": "以目标路口为参照，尝试进行书架旋转，观测占位及其对通行路线的影响。",
               "screenshots": []
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "prototype",
-          "title": "原型内容",
+          "title": "联动机关与空间谜题设计",
           "text": "",
-          "items": []
+          "items": [
+            {
+              "screenshots": [],
+              "title": "联动范围的视觉标识",
+              "text": "蓝色发光书本标记可交互的书架。相同的视觉标识帮助玩家识别分散在不同位置的联动机关。"
+            },
+            {
+              "screenshots": [],
+              "title": "基于布局的难度调节",
+              "text": "书架与路口的相对位置决定一次旋转影响的通道数量。保持旋转规则不变，增加需要同时推演的路径数量，即可提高谜题难度。"
+            }
+          ],
+          "visible": true,
+          "columns": 0
         }
-      ]
+      ],
+      "designNotesInitialized": true,
+      "resourceTitle": "相关资料",
+      "videoFirst": false
     },
     {
       "id": "infinite-elevator",
@@ -803,7 +873,7 @@ window.PORTFOLIO_CONTENT = {
               "text": "玩家需在限定时间内让指针停在绿色区域。"
             },
             {
-              "title": "风险与恢复",
+              "title": "额外判定区域",
               "text": "红色区域或超时直接失败；黄色扣血；蓝色可恢复生命值。"
             }
           ],
@@ -821,7 +891,9 @@ window.PORTFOLIO_CONTENT = {
               "alt": "无限电梯楼层挑战"
             }
           ],
-          "screenshotNote": "不同楼层和区域判定状态。"
+          "screenshotNote": "不同楼层和区域判定状态。",
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "flow",
@@ -848,7 +920,9 @@ window.PORTFOLIO_CONTENT = {
               "text": "根据停留区域更新生命值、分数与楼层进度。",
               "screenshots": []
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "prototype",
@@ -870,17 +944,22 @@ window.PORTFOLIO_CONTENT = {
               "text": "区域按规则随机分布，比如可能不存在黄色区域或出现蓝色区域。指针也会有用不同的移动速度。",
               "screenshots": []
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         }
-      ]
+      ],
+      "designNotesInitialized": true,
+      "resourceTitle": "相关资料",
+      "videoFirst": false
     },
     {
       "id": "mind-museum",
       "number": "06",
       "category": "UNITY",
       "title": "心灵博物馆",
-      "short": "一款在随机房间中寻找文物、阅读描述并将文物放置到对应展台的探索与匹配游戏。",
-      "intro": "使用 Unity 开发。随机地图中会生成没有名称的文物和对应描述；描述中包含名称与特征，玩家需要找到指定文物并放置到正确展台。",
+      "short": "把文物名称从展品移到文字线索里，让玩家在随机生成的展厅中观察、比对，再为文物找到展台。",
+      "intro": "我用 Unity 独立制作了这款探索与匹配原型。房间布局和线索位置可以变化，判断文物归属的依据始终来自展品外观与文字描述。",
       "meta": [
         {
           "label": "项目制作人数",
@@ -953,16 +1032,16 @@ window.PORTFOLIO_CONTENT = {
       "sections": [
         {
           "type": "purpose",
-          "title": "项目概述",
-          "text": "项目将随机生成的房间、文物与文字描述结合，让玩家通过探索与比对完成文物和展台的匹配。",
+          "title": "随机空间中的线索匹配",
+          "text": "我将任务拆分为空间探索与特征比对。随机布局改变线索的获取路径，文物外观与文字描述的对应关系为辨认提供稳定依据。",
           "items": [
             {
-              "title": "随机空间",
-              "text": "项目重点探索随机生成地图与随机房间的制作流程。"
+              "title": "随机布局与搜索路径",
+              "text": "每关配置房间类型与数量，再随机生成布局。即使玩家记住了上一局的路线，也需要重新寻找文物和线索。"
             },
             {
-              "title": "信息匹配",
-              "text": "文物本身没有名称，玩家需依据描述中的名称与特征进行判断。"
+              "title": "文物特征与线索匹配",
+              "text": "文物本身不显示名称，描述则提供名称和特征。玩家需要观察实物，才能把名字与展品对应起来。"
             }
           ],
           "screenshots": [
@@ -991,58 +1070,67 @@ window.PORTFOLIO_CONTENT = {
               "alt": "心灵博物馆空间探索"
             }
           ],
-          "screenshotNote": "文字线索、房间布局与文物匹配画面。"
+          "screenshotNote": "文字线索、房间布局与文物匹配画面。",
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "flow",
-          "title": "玩法流程",
-          "text": "玩家在随机空间中获取线索、确认对象，并完成展台放置。",
+          "title": "从发现线索到归还展品",
+          "text": "",
           "items": [
             {
-              "title": "进入房间",
-              "text": "在随机生成的地图与房间中开始探索。",
+              "title": "探索展厅",
+              "text": "观察房间的连接关系，寻找文物和分散在空间中的描述。",
               "screenshots": []
             },
             {
-              "title": "寻找文物与文物描述",
-              "text": "发现没有名称标注的文物以及文物描述。",
+              "title": "核对特征",
+              "text": "从描述中提取识别特征，逐一与没有名称标注的文物比对。",
               "screenshots": []
             },
             {
-              "title": "放置展台",
-              "text": "根据文物的描述，将指定文物放置到正确的展台。",
+              "title": "完成匹配",
+              "text": "确认文物身份后，将它带到对应展台，完成本次匹配。",
               "screenshots": []
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "prototype",
-          "title": "原型内容",
-          "text": "本项目的重点为随机空间生成及文物匹配流程。",
+          "title": "分层配置随机地图",
+          "text": "我把生成规则分成关卡、房间和物件三个层级，分别控制空间规模、局部布局与任务内容。",
           "items": [
             {
-              "title": "表格化配置随机生成地图",
-              "text": "探索随机生成地图的制作流程。每一关中地图会根据表格中记述的房间类型与数量，在一定范围内生成随机地图。",
+              "title": "关卡规模",
+              "text": "在关卡表中指定房间类型和数量，为每次地图生成划定范围。",
               "screenshots": []
             },
             {
-              "title": "表格化配置生成随机房间",
-              "text": "探索不同房间的随机生成方式。每个房间会根据当前关卡的表格生成不同的布局。",
+              "title": "房间布局",
+              "text": "房间读取当前关卡的配置，在允许的范围内生成不同的内部布局。",
               "screenshots": []
             },
             {
-              "title": "文物分布",
-              "text": "根据该关卡的需要，在空间中的对应随机位置生成文物以及对应的描述信息。",
+              "title": "文物与描述",
+              "text": "根据本关所需的文物及对应描述，在可用位置中随机安排两类信息。",
               "screenshots": []
             },
             {
-              "title": "展台匹配",
-              "text": "实现将指定文物放置到指定展台的核心目标。",
+              "title": "展台目标",
+              "text": "以文物和指定展台的对应关系作为完成条件，让空间变化与匹配规则彼此独立。",
               "screenshots": []
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         }
-      ]
+      ],
+      "designNotesInitialized": true,
+      "resourceTitle": "相关资料",
+      "videoFirst": false
     },
     {
       "id": "so-we-set-off",
@@ -1050,7 +1138,7 @@ window.PORTFOLIO_CONTENT = {
       "category": "UNITY",
       "title": "So, we set off",
       "short": "一款将三消资源积累与回合制战斗结合的 Unity 原型，拥有模块化敌人与技能配置。",
-      "intro": "玩家在类似《杀戮尖塔》的路径地图上进入节点战斗。每回合拥有指定步数；在棋盘中消除元素可触发伤害、治疗、恢复和冻结等效果，也可积累资源释放技能。",
+      "intro": "玩家在大型的路径地图上进入节点战斗。战斗为三消+回合制战斗的资源驱动系统。每回合拥有指定步数；在棋盘中消除元素可触发伤害、治疗、恢复和冻结等效果，也可积累资源释放技能。",
       "meta": [
         {
           "label": "项目制作人数",
@@ -1101,7 +1189,7 @@ window.PORTFOLIO_CONTENT = {
       "video": {
         "label": "演示视频",
         "note": "暂无公开视频链接。",
-        "url": ""
+        "url": "https://youtu.be/rPsBEX7QMbM"
       },
       "reflection": {
         "label": "05 / NEXT STEP",
@@ -1155,7 +1243,9 @@ window.PORTFOLIO_CONTENT = {
               "alt": "So we set off 三消战斗"
             }
           ],
-          "screenshotNote": "战斗场景、技能选择与棋盘消除画面。"
+          "screenshotNote": "战斗场景、技能选择与棋盘消除画面。",
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "flow",
@@ -1187,7 +1277,9 @@ window.PORTFOLIO_CONTENT = {
               "text": "玩家在耗尽所有可行动步数后将无法完成三消玩法，此时可以结束回合，进入敌方回合，敌人行动后再进入自己的回合。",
               "screenshots": []
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "prototype",
@@ -1196,12 +1288,12 @@ window.PORTFOLIO_CONTENT = {
           "items": [
             {
               "title": "三消结算",
-              "text": "消除元素会带来攻击、范围攻击、恢复、治疗和冻结等效果。",
+              "text": "消除元素会带来攻击、范围攻击、恢复、治疗和冻结等效果。消除的元素越多，效果越强。",
               "screenshots": []
             },
             {
               "title": "资源机制",
-              "text": "元素数量可作为资源积累，支持消耗指定元素释放技能。",
+              "text": "消除的元素种类以及数量可作为资源积累，支持消耗指定元素释放技能。",
               "screenshots": []
             },
             {
@@ -1214,7 +1306,9 @@ window.PORTFOLIO_CONTENT = {
               "text": "敌人同样采用模块化与表格化配置结构。",
               "screenshots": []
             }
-          ]
+          ],
+          "visible": true,
+          "columns": 0
         },
         {
           "type": "roles",
@@ -1226,9 +1320,13 @@ window.PORTFOLIO_CONTENT = {
               "text": "担任设计战斗模块设计职责。我负责设计了三消玩法与回合制战斗的实现与结合。负责模块化配置角色与敌人以及技能的脚本。"
             }
           ],
-          "visible": true
+          "visible": true,
+          "columns": 0
         }
-      ]
+      ],
+      "designNotesInitialized": true,
+      "resourceTitle": "相关资料",
+      "videoFirst": false
     }
   ],
   "posts": [],
@@ -1269,5 +1367,102 @@ window.PORTFOLIO_CONTENT = {
       "title": "齋藤司 - The First Hunter",
       "src": "assets/media/home/music/梦庭人偶/齋藤司 - The First Hunter.mp3"
     }
-  ]
+  ],
+  "overview": {
+    "enabled": true,
+    "nav": "快速浏览",
+    "home": "首页",
+    "title": "游戏策划作品集",
+    "intro": "我用 Unity 和 Unreal Engine 制作游戏原型，关注战斗资源、关卡引导与玩家决策。",
+    "resume": "查看简历",
+    "details": "查看项目",
+    "showEmail": true,
+    "showTags": true,
+    "showCovers": true,
+    "columns": 3,
+    "width": 1216,
+    "gap": 48,
+    "imageRatio": "wide",
+    "textSize": 16,
+    "blocks": [
+      {
+        "id": "featured",
+        "title": "精选项目",
+        "visible": true
+      },
+      {
+        "id": "archive",
+        "title": "更多作品",
+        "visible": true
+      },
+      {
+        "id": "resources",
+        "title": "策划文档与演示",
+        "visible": true
+      },
+      {
+        "id": "posts",
+        "title": "设计笔记",
+        "visible": true
+      }
+    ],
+    "entries": [
+      {
+        "imageIndex": 3,
+        "featured": true,
+        "visible": true,
+        "focus": "战斗系统 · 资源循环",
+        "note": "",
+        "id": "so-we-set-off"
+      },
+      {
+        "imageIndex": 0,
+        "featured": true,
+        "visible": true,
+        "focus": "关卡设计 · 动画",
+        "note": "",
+        "id": "scroll-of-phantom-city"
+      },
+      {
+        "imageIndex": 0,
+        "featured": true,
+        "visible": true,
+        "focus": "玩法原型 · 风险选择",
+        "note": "",
+        "id": "infinite-elevator"
+      },
+      {
+        "imageIndex": 0,
+        "featured": false,
+        "visible": true,
+        "focus": "VR 交互 · 状态反馈",
+        "note": "",
+        "id": "forging-simulator"
+      },
+      {
+        "imageIndex": 0,
+        "featured": false,
+        "visible": true,
+        "focus": "空间解谜 · 联动机关",
+        "note": "",
+        "id": "greedy-ghost"
+      },
+      {
+        "imageIndex": 0,
+        "featured": false,
+        "visible": true,
+        "focus": "卡牌战斗 · 配置设计",
+        "note": "",
+        "id": "yellow-river-cleaner"
+      },
+      {
+        "imageIndex": 0,
+        "featured": false,
+        "visible": true,
+        "focus": "随机关卡 · 线索设计",
+        "note": "",
+        "id": "mind-museum"
+      }
+    ]
+  }
 };
