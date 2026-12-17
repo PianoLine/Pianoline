@@ -782,6 +782,7 @@
     const source = tray.querySelector('.card[data-id="'+id+'"]');
     const project = projects[id];
     const url = new URL(window.portfolioProjectPath(project, preview), homeUrl);
+    url.searchParams.set("from","interactive");
 
     if (!delivered) {
       const lineTime = say(randomLine(["拜拜~", "神秘的传送魔法"]), true);

@@ -98,11 +98,17 @@
     return `<footer class="footer"><div class="container footer-inner"><span>© ${year} · ${name}</span><span>${escapeHtml(content.home.footer)}</span></div></footer>`;
   }
 
+  function interactiveProjectPath(project) {
+    const url = new URL(window.portfolioProjectPath(project, Boolean(previewQuery)), siteRoot);
+    url.searchParams.set("from","interactive");
+    return url.href;
+  }
+
   function projectCard(project, index) {
     const number = content.home.useWorkOrder ? String(index + 1).padStart(2,"0") : project.number;
     const cardImage = window.portfolioImageSource(project.cover?.src);
     const image = cardImage ? `<img class="project-card-image" loading="lazy" decoding="async" src="${escapeHtml(pathForCurrentPage(cardImage))}" alt="">` : "";
-    return `<a class="project-card reveal" href="${escapeHtml(window.portfolioProjectPath(project, Boolean(previewQuery)))}"><div class="project-folio"><span class="project-number">${escapeHtml(number)}</span><span>${escapeHtml(project.category || "")}</span></div>${image}<div class="project-card-copy"><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.short)}</p><span class="project-link">${escapeHtml(content.home.cardAction)} <span>↗</span></span></div></a>`;
+    return `<a class="project-card reveal" href="${escapeHtml(interactiveProjectPath(project))}"><div class="project-folio"><span class="project-number">${escapeHtml(number)}</span><span>${escapeHtml(project.category || "")}</span></div>${image}<div class="project-card-copy"><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.short)}</p><span class="project-link">${escapeHtml(content.home.cardAction)} <span>↗</span></span></div></a>`;
   }
 
   function contactItem(label, url, text) {
@@ -153,7 +159,7 @@
     ].filter(Boolean).join("");
     const videoNote = contactRows || `<p class="section-intro">联系方式与简历链接待本人补充。</p>`;
 
-    root.innerHTML = `<main id="top"><section class="interactive-hero" aria-label="互动作品集"><h1 class="interactive-intro">${escapeHtml(profile.name || "")} · ${escapeHtml(profile.headline || "游戏与交互作品集")}</h1><iframe class="interactive-frame" allow="autoplay" title="角色与作品卡牌桌" src="code/scene.html?embed=1&v=fast-images${resumeTable ? "&resume=1" : ""}${previewQuery ? "&preview=1" : ""}"></iframe></section>${aboutSection}<section class="section" id="projects"><div class="container"><div class="section-head reveal"><div><h2 class="section-title">${escapeHtml(home.projectsTitle)}</h2></div><p class="section-intro">${escapeHtml(home.projectsIntro || "")}</p></div><div class="project-grid">${projects.map(projectCard).join("")}</div></div></section><section class="section" id="updates"><div class="container"><div class="section-head"><div><h2 class="section-title">${escapeHtml(home.updatesTitle)}</h2></div><a class="button" href="posts.html${previewQuery}">查看全部 ↗</a></div><div class="post-grid">${visiblePosts().slice(0,3).map(postCard).join("") || "<p class=\"section-intro\">还没有发布动态，敬请期待。</p>"}</div></div></section><section class="section" id="contact"><div class="container"><div class="contact-card reveal"><div><h2>${escapeHtml(contact.heading || "联系方式与简历")}</h2>${contact.intro ? `<p>${escapeHtml(contact.intro)}</p>` : ""}</div><div class="contact-list">${videoNote}</div></div></div></section></main>${renderFooter("")}`;
+    root.innerHTML = `<main id="top"><section class="interactive-hero" aria-label="互动作品集"><h1 class="interactive-intro">${escapeHtml(profile.name || "")} · ${escapeHtml(profile.headline || "游戏与交互作品集")}</h1><iframe class="interactive-frame" allow="autoplay" title="角色与作品卡牌桌" src="code/scene.html?embed=1&v=entry-4${resumeTable ? "&resume=1" : ""}${previewQuery ? "&preview=1" : ""}"></iframe></section>${aboutSection}<section class="section" id="projects"><div class="container"><div class="section-head reveal"><div><h2 class="section-title">${escapeHtml(home.projectsTitle)}</h2></div><p class="section-intro">${escapeHtml(home.projectsIntro || "")}</p></div><div class="project-grid">${projects.map(projectCard).join("")}</div></div></section><section class="section" id="updates"><div class="container"><div class="section-head"><div><h2 class="section-title">${escapeHtml(home.updatesTitle)}</h2></div><a class="button" href="posts.html${previewQuery}">查看全部 ↗</a></div><div class="post-grid">${visiblePosts().slice(0,3).map(postCard).join("") || "<p class=\"section-intro\">还没有发布动态，敬请期待。</p>"}</div></div></section><section class="section" id="contact"><div class="container"><div class="contact-card reveal"><div><h2>${escapeHtml(contact.heading || "联系方式与简历")}</h2>${contact.intro ? `<p>${escapeHtml(contact.intro)}</p>` : ""}</div><div class="contact-list">${videoNote}</div></div></div></section></main>${renderFooter("")}`;
   }
 
   let heldHomeControls=[];
@@ -219,12 +225,16 @@
     return new URL("overview.html" + previewQuery,siteRoot).href;
   }
 
+  function interactiveUrl() {
+    return new URL("index.html?mode=interactive" + (previewQuery ? "&preview=1" : ""),siteRoot).href;
+  }
+
   function updateNavigation() {
     const o = content.overview;
-    const home = escapeHtml(new URL("index.html?mode=interactive" + (previewQuery ? "&preview=1" : ""),siteRoot).href);
+    const home = escapeHtml(interactiveUrl());
     const nav = document.querySelector(".topbar .nav");
     const brand = document.querySelector(".topbar .brand");
-    brand.href = new URL("index.html" + previewQuery + (pageType==="home" ? "#top" : ""),siteRoot).href;
+    brand.href = new URL("index.html" + previewQuery,siteRoot).href;
     if (pageType === "overview") {
       nav.innerHTML = `<a class="quick-link" href="${home}#top">← ${escapeHtml(o.home || "互动首页")}</a>`;
       return;
@@ -413,6 +423,11 @@
     }
 
     const back = backToWorks();
+    // Keep the return path for visitors who deliberately entered the card table.
+    const returnLink = root.querySelector(".back-link");
+    if (returnLink && !back && pageUrl.searchParams.get("from")==="interactive") {
+      returnLink.href = interactiveUrl() + "#top";
+    }
     if (back && root.querySelector(".back-link")) root.querySelector(".back-link").outerHTML = back;
     if (window.initSiteEffects) window.initSiteEffects();
   }
@@ -433,9 +448,11 @@
     if (url.protocol !== siteRoot.protocol || url.host !== siteRoot.host ||
         (url.searchParams.get("preview") === "1") !== Boolean(previewQuery)) return;
     const type = routes.get(url.pathname);
-    if (type === "home" && content.home.startInOverview && url.searchParams.get("mode") !== "interactive"
-        && !["#top","#about","#projects","#updates","#contact"].includes(url.hash)) return "overview";
-    return type;
+    if (type !== "home") return type;
+    // #top is a scroll target, not a request for the 3D scene.
+    if (url.searchParams.get("mode") === "interactive" ||
+        ["#about","#projects","#updates","#contact"].includes(url.hash)) return "home";
+    return content.home.startInOverview === false ? "home" : "overview";
   }
   function readAddress() {
     const address = new URL(location.href);
@@ -502,6 +519,7 @@
     showRoute(url, routeType(url) === "home" && pageType !== "home");
   }
 
+  window.isInteractivePortfolioRoute = url => routeType(url) === "home";
   window.openPortfolioRoute = openRoute;
   document.addEventListener("click", event => {
     const link = event.target.closest("a[href]");

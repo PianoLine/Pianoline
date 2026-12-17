@@ -26,7 +26,7 @@ window.initSiteEffects = function initSiteEffects() {
 (function setupTableReturn() {
   const page = document.body.dataset.page;
   const atHome = () => document.body.dataset.page === "home";
-  if (!atHome() && page !== "project" && page !== "posts") return;
+  if (!atHome() && page !== "overview" && page !== "project" && page !== "posts") return;
   const siteHome = new URL(page === "project" ? "../index.html" : "index.html", location.href);
   const key = "portfolio-return:" + siteHome.pathname;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -62,7 +62,7 @@ window.initSiteEffects = function initSiteEffects() {
     if (atHome() || !link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
         event.shiftKey || event.altKey || link.target && link.target !== "_self") return;
     const url = new URL(link.href);
-    if (url.pathname !== siteHome.pathname || url.origin !== siteHome.origin || url.hash !== "#top" ||
+    if (url.pathname !== siteHome.pathname || url.origin !== siteHome.origin || url.hash !== "#top" || !window.isInteractivePortfolioRoute?.(url) ||
         motion.matches || !Element.prototype.animate) return;
     event.preventDefault();
     if (curtain) return;
