@@ -64,7 +64,8 @@ window.PORTFOLIO_CONTENT = {
         "title": "后续补充",
         "text": "个人介绍、联系方式、可试玩链接与演示视频将由本人后续添加。"
       }
-    ]
+    ],
+    "entryPreferenceVersion": 1
   },
   "contact": {
     "heading": "联系方式",
@@ -843,7 +844,7 @@ window.PORTFOLIO_CONTENT = {
       "video": {
         "label": "演示视频",
         "note": "暂无公开视频链接。",
-        "url": ""
+        "url": "https://youtu.be/YOgQT72rBhs"
       },
       "reflection": {
         "label": "05 / NEXT STEP",
